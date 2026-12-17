@@ -119,12 +119,10 @@ public class TongLauApp : MonoBehaviour
             "油麻地忠安樓 · 夜更 11:00pm – 5:00am\n有人撳門鐘，你要決定：佢真係住喺度？", 36,
             new Color(0.86f, 0.82f, 0.74f));
 
-        var btn = UIKit.Rect(_titleScreen, 150, 1130 + dy, 780, 260, Color.white, "StartBtn");
-        var btnSpr = LoadSprite("theme/btn_open");
-        if (btnSpr != null) { btn.sprite = btnSpr; btn.preserveAspect = true; }
-        else { btn.color = Paper; btn.sprite = StyleKit.Round(36); btn.type = Image.Type.Sliced; }
-        UIKit.Label(_titleScreen, 150, 1180 + dy, 780, 90, "開 始 夜 更", 62, Paper).fontStyle = FontStyle.Bold;
-        UIKit.Label(_titleScreen, 0, 1440 + dy, DesignW, 60, "v0.4 · 骨架階段", 30, new Color(0.62f, 0.58f, 0.50f));
+        var btn = UIKit.Rect(_titleScreen, 190, 1150 + dy, 700, 190, Paper, "StartBtn");
+        btn.sprite = StyleKit.Round(42); btn.type = Image.Type.Sliced;
+        UIKit.Label(btn.transform, 0, 0, 700, 190, "開 始 夜 更", 72, Ink).fontStyle = FontStyle.Bold;
+        UIKit.Label(_titleScreen, 0, 1400 + dy, DesignW, 60, "v0.8 · 測試版", 30, new Color(0.62f, 0.58f, 0.50f));
     }
 
     // ---------- 夜更畫面 ----------
@@ -281,7 +279,7 @@ public class TongLauApp : MonoBehaviour
     {
         if (_titleScreen.gameObject.activeSelf)
         {
-            if (y >= (_H - DesignH) * 0.5f + 1100 && y <= (_H - DesignH) * 0.5f + 1440) ShowNight();
+            if (y >= (_H - DesignH) * 0.5f + 1130 && y <= (_H - DesignH) * 0.5f + 1360) ShowNight();
             return;
         }
 
