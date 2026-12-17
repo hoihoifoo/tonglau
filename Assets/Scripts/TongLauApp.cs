@@ -169,21 +169,17 @@ public class TongLauApp : MonoBehaviour
         }
         else gate.color = new Color(1f, 1f, 1f, 0f);
 
-        // 4) 木枱面（counter，壓喺場景底部）
-        var counter = UIKit.Rect(_nightScreen, 0, _counterY, DesignW, CounterH, Color.white, "Counter");
+        // 4) 木枱面（新圖：枱＋暖水壺＋電話＋簿夾一齊；白底已轉透明）
         var cSpr = LoadSprite("theme/counter");
-        if (cSpr != null) { counter.sprite = cSpr; counter.color = Color.white; counter.preserveAspect = false; }
+        float cH = DesignW * (cSpr != null ? cSpr.rect.height / cSpr.rect.width : 0.4234f);
+        var counter = UIKit.Rect(_nightScreen, 0, _counterY + CounterH - cH, DesignW, cH, Color.white, "Counter");
+        if (cSpr != null) { counter.sprite = cSpr; counter.color = Color.white; }
         else counter.color = new Color(0.20f, 0.13f, 0.08f);
 
-        // 5) 枱面物件（跟概念圖：紅色暖水壺左邊、電話中左、登記簿夾右邊）
-        float cy = _counterY;
-        Prop("theme/prop_thermos", -20f, cy + 185f, 104f);
-        Prop("theme/prop_phone", 232f, cy + 178f, 250f);
-        Prop("theme/prop_clipboard", 786f, cy + 196f, 380f);
-
         // 木枱面以下：深木底（用同一塊木紋壓暗）
-        var panel = UIKit.Rect(_nightScreen, 0, _panelY, DesignW, _H - _panelY, Color.white, "WoodPanel");
-        if (cSpr != null) { panel.sprite = cSpr; panel.color = new Color(0.42f, 0.36f, 0.30f); }
+        var panel = UIKit.Rect(_nightScreen, 0, _panelY, DesignW, _H - _panelY, new Color(0.10f, 0.07f, 0.05f), "WoodPanel");
+        var wSpr = LoadSprite("theme/wood_dark");
+        if (wSpr != null) { panel.sprite = wSpr; panel.color = new Color(0.55f, 0.50f, 0.45f); }
 
         // 對白（浮喺場景底部、枱面上方）
         var box = UIKit.Rect(_nightScreen, 210, _counterY - 250f, DesignW - 250, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
