@@ -6,20 +6,24 @@ using UnityEngine.UI;
 /// <summary>離屏截圖：標題畫面 + 夜更畫面殼。輸出 /tmp/tonglau_title.png、/tmp/tonglau_night.png</summary>
 public static class Shot
 {
-    const int W = 1080, H = 1920;
+    const int W = 1080;
+    static int H = 1920;
 
     public static void Run()
     {
+        int hEnv;
+        if (int.TryParse(System.Environment.GetEnvironmentVariable("TL_H"), out hEnv) && hEnv > 0) H = hEnv;
+
         var appGo = new GameObject("ShotApp");
         var app = appGo.AddComponent<TongLauApp>();
         var start = typeof(TongLauApp).GetMethod("Start", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         start.Invoke(app, null);
 
-        Shoot("/tmp/tonglau_title.png");
+        Shoot("/tmp/tonglau_title" + (H == 1920 ? "" : "_tall") + ".png");
 
         var night = typeof(TongLauApp).GetMethod("ShowNight", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         night.Invoke(app, null);
-        Shoot("/tmp/tonglau_night.png");
+        Shoot("/tmp/tonglau_night" + (H == 1920 ? "" : "_tall") + ".png");
 
         Debug.Log("SHOT_OK");
     }

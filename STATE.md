@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 **v0.4.0**：場景背景＋鐵閘＋木枱面已上；版面跟參考圖）
+- 未上線（骨架階段 **v0.5.0**：底部三件（枱／工具／大掣）改為貼底，19.5:9 機唔會再留黑邊）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -27,7 +27,12 @@
   - 對白框 (40,960,1000×110) 半透明圓角
   - 工具列：4 格 245×245、gap 20、x0 20、y 1340；圖讀 `theme/tool_*`
   - 大掣：開閘 (30,1620,480×250)、唔開 (540,1620,480×250)，直接讀 `btn_open` / `btn_deny`
-  - 撳大掣 → toast（y1875）+ 時間條每次 +15px（12 個訪客填滿）
+  - 撳大掣 → toast（貼底）+ 時間條每次 +15px（12 個訪客填滿）
+  - **高度自適應（v0.5）**：`MeasureHeight()` 用 `Screen.height/Screen.width × 1080` 計 `_H`（≥1920）；
+    `_btnY = _H−50−BtnH`、`_toolY = _btnY−20−ToolH`、`_counterY = _toolY−30−CounterH`，
+    `_sceneH = _panelY − SceneY`；背景圖 cover（3:4 圖，唔夠高就 1080 闊上下裁）。
+    截圖測高機：`TL_H=2340 Unity … -executeMethod Shot.Run` → `/tmp/tonglau_night_tall.png`
+  - 標題畫面內容垂直置中：`dy = (_H − 1920) × 0.5`
   - 標題畫面用 `bg_gate` 壓暗做底（v0.4 加）
 - `Assets/Scripts/`：從 CatTaro 抄嘅通用件 `UIKit.cs`、`Tween.cs`、`Loc.cs`、`AudioDirector.cs`、`StyleKit.cs`
 - `Assets/Editor/ProjectSetup.cs`：`Setup()`（建場景）＋ `BuildWebGL()`

@@ -23,14 +23,17 @@ public class TongLauApp : MonoBehaviour
     Text _toast;
     Text _dialogue;
 
-    // 版面（1080×1920）
+    // 版面（1080 闊；實際高度跟機種，Expand 下 ≥1920）
+    float _H = DesignH;                 // 畫布實際高（19.5:9 會去到 2340）
     const float TopH = 100f;
-    const float SceneY = 100f, SceneH = 1210f;
-    const float SceneImgH = 1440f, SceneImgCrop = 0f;     // 背景 3:4 拉到 1080 闊 = 1440 高，裁走上面 110
-    const float CounterY = 1110f, CounterH = 200f;
-    const float PanelY = 1310f;
-    const float ToolY = 1340f, ToolH = 245f, ToolW = 245f, ToolGap = 20f, ToolX0 = 20f;
-    const float BtnY = 1620f, BtnH = 250f, BtnW = 480f, BtnLX = 30f, BtnRX = 540f;
+    const float SceneY = 100f;
+    float _sceneH = 1210f;
+    float _counterY = 1110f;
+    const float CounterH = 200f;
+    float _panelY = 1310f;
+    float _toolY = 1340f, _btnY = 1620f, _toastY = 1875f;
+    const float ToolH = 245f, ToolW = 245f, ToolGap = 20f, ToolX0 = 20f;
+    const float BtnH = 250f, BtnW = 480f, BtnLX = 30f, BtnRX = 540f;
 
     static readonly Color Ink = new Color(0.09f, 0.09f, 0.11f);
     static readonly Color Paper = new Color(0.93f, 0.89f, 0.80f);
@@ -65,37 +68,63 @@ public class TongLauApp : MonoBehaviour
         _root.anchorMin = new Vector2(0.5f, 1f);
         _root.anchorMax = new Vector2(0.5f, 1f);
         _root.pivot = new Vector2(0.5f, 1f);
-        _root.sizeDelta = new Vector2(DesignW, DesignH);
+        MeasureHeight();
+        _root.sizeDelta = new Vector2(DesignW, _H);
         _root.anchoredPosition = Vector2.zero;
 
-        UIKit.Rect(_root, 0, 0, DesignW, DesignH, new Color(0.06f, 0.05f, 0.04f), "BG");
+        UIKit.Rect(_root, 0, 0, DesignW, _H, new Color(0.06f, 0.05f, 0.04f), "BG");
+    }
+
+    /// <summary>量實際畫布高（Expand 模式：1080 闊，高跟螢幕比例）。TL_H 環境變數可覆寫（截圖測 19.5:9 用）。</summary>
+    void MeasureHeight()
+    {
+        float env;
+        if (float.TryParse(System.Environment.GetEnvironmentVariable("TL_H"), out env) && env > 0f)
+        {
+            _H = env;
+        }
+        else
+        {
+            float aspect = Screen.height / (float)Mathf.Max(1, Screen.width);
+            _H = Mathf.Max(DesignH, DesignW * aspect);
+        }
+
+        // 底部三件（大掣／工具列／枱面）由畫布底計，1920 高時同原本數值一樣
+        _btnY = _H - 50f - BtnH;
+        _toolY = _btnY - 20f - ToolH;
+        _counterY = _toolY - 30f - CounterH;
+        _panelY = _counterY + CounterH;
+        _sceneH = _panelY - SceneY;
+        _toastY = _H - 45f;
     }
 
     // ---------- 標題畫面 ----------
     void BuildTitle()
     {
-        _titleScreen = UIKit.Place(_root, 0, 0, DesignW, DesignH, "TitleScreen");
+        _titleScreen = UIKit.Place(_root, 0, 0, DesignW, _H, "TitleScreen");
+        float dy = (_H - DesignH) * 0.5f;      // 高機（19.5:9）內容垂直置中
 
-        var hall = UIKit.Rect(_titleScreen, 0, 0, DesignW, DesignH, Color.white, "TitleBg");
+        var hall = UIKit.Rect(_titleScreen, 0, 0, DesignW, _H + 1200f, Color.white, "TitleBg");
+        hall.preserveAspect = false;
         var hallSpr = LoadSprite("theme/bg_gate");
         if (hallSpr != null) { hall.sprite = hallSpr; hall.color = new Color(0.55f, 0.55f, 0.55f); }
         else hall.color = new Color(0.07f, 0.06f, 0.05f);
 
-        var veil = UIKit.Rect(_titleScreen, 0, 0, DesignW, DesignH, new Color(0.03f, 0.03f, 0.04f, 0.58f), "Veil");
+        var veil = UIKit.Rect(_titleScreen, 0, 0, DesignW, _H, new Color(0.03f, 0.03f, 0.04f, 0.58f), "Veil");
 
-        UIKit.Label(_titleScreen, 0, 470, DesignW, 160, "唐樓管理員", 116, Paper).fontStyle = FontStyle.Bold;
-        UIKit.Label(_titleScreen, 0, 650, DesignW, 60, "TONG LAU KEEPER", 34, new Color(0.78f, 0.72f, 0.60f));
+        UIKit.Label(_titleScreen, 0, 470 + dy, DesignW, 160, "唐樓管理員", 116, Paper).fontStyle = FontStyle.Bold;
+        UIKit.Label(_titleScreen, 0, 650 + dy, DesignW, 60, "TONG LAU KEEPER", 34, new Color(0.78f, 0.72f, 0.60f));
 
-        UIKit.Label(_titleScreen, 80, 800, DesignW - 160, 150,
+        UIKit.Label(_titleScreen, 80, 800 + dy, DesignW - 160, 150,
             "油麻地忠安樓 · 夜更 11:00pm – 5:00am\n有人撳門鐘，你要決定：佢真係住喺度？", 36,
             new Color(0.86f, 0.82f, 0.74f));
 
-        var btn = UIKit.Rect(_titleScreen, 150, 1130, 780, 260, Color.white, "StartBtn");
+        var btn = UIKit.Rect(_titleScreen, 150, 1130 + dy, 780, 260, Color.white, "StartBtn");
         var btnSpr = LoadSprite("theme/btn_open");
         if (btnSpr != null) { btn.sprite = btnSpr; btn.preserveAspect = true; }
         else { btn.color = Paper; btn.sprite = StyleKit.Round(36); btn.type = Image.Type.Sliced; }
-        UIKit.Label(_titleScreen, 150, 1180, 780, 90, "開 始 夜 更", 62, Paper).fontStyle = FontStyle.Bold;
-        UIKit.Label(_titleScreen, 0, 1440, DesignW, 60, "v0.4 · 骨架階段", 30, new Color(0.62f, 0.58f, 0.50f));
+        UIKit.Label(_titleScreen, 150, 1180 + dy, 780, 90, "開 始 夜 更", 62, Paper).fontStyle = FontStyle.Bold;
+        UIKit.Label(_titleScreen, 0, 1440 + dy, DesignW, 60, "v0.4 · 骨架階段", 30, new Color(0.62f, 0.58f, 0.50f));
     }
 
     // ---------- 夜更畫面 ----------
@@ -104,37 +133,43 @@ public class TongLauApp : MonoBehaviour
         _nightScreen = UIKit.Place(_root, 0, 0, DesignW, DesignH, "NightScreen");
 
         // 場景（先建，因為要喺頂欄下面）
-        _scene = UIKit.Place(_nightScreen, 0, SceneY, DesignW, SceneH, "Scene");
-        _scene.gameObject.AddComponent<RectMask2D>();      // 背景 1440 高，要裁
+        _scene = UIKit.Place(_nightScreen, 0, SceneY, DesignW, _sceneH, "Scene");
+        _scene.gameObject.AddComponent<RectMask2D>();      // 背景係 cover 裁切
+
+        // 背景圖 cover 場景區（3:4 圖；唔夠闊就用 1080 闊、上下裁）
+        float imgH = _sceneH, imgW = imgH * 0.75f;
+        if (imgW < DesignW) { imgW = DesignW; imgH = imgW / 0.75f; }
+        float imgX = (DesignW - imgW) * 0.5f;
 
         // 1) 走廊背景
-        var bg = UIKit.Rect(_scene, 0, -SceneImgCrop, DesignW, SceneImgH, new Color(0.12f, 0.14f, 0.13f), "SceneBg");
+        var bg = UIKit.Rect(_scene, imgX, 0, imgW, imgH, new Color(0.12f, 0.14f, 0.13f), "SceneBg");
         var bgSpr = LoadSprite("theme/bg_gate");
         if (bgSpr != null) { bg.sprite = bgSpr; bg.color = Color.white; }
 
-        // 2) 訪客立繪（喺鐵閘後面）
-        var vis = UIKit.Rect(_scene, 400, 240, 420, 1000, new Color(1f, 1f, 1f, 0f), "Visitor");
+        // 2) 訪客立繪（喺鐵閘後面）；位置跟場景高比例
+        float vk = _sceneH / 1210f;
+        var vis = UIKit.Rect(_scene, 400, 240 * vk, 420, 1000 * vk, new Color(1f, 1f, 1f, 0f), "Visitor");
         var visSpr = LoadSprite("theme/visitor_test");
         if (visSpr != null) { vis.sprite = visSpr; vis.color = Color.white; vis.preserveAspect = true; }
 
         // 3) 綠色鐵閘（喺訪客前面）
-        var gate = UIKit.Rect(_scene, 0, -SceneImgCrop, DesignW, SceneImgH, Color.white, "Gate");
+        var gate = UIKit.Rect(_scene, imgX, 0, imgW, imgH, Color.white, "Gate");
         var gateSpr = LoadSprite("theme/gate");
         if (gateSpr != null) { gate.sprite = gateSpr; gate.color = Color.white; }
         else gate.color = new Color(1f, 1f, 1f, 0f);
 
         // 4) 木枱面（counter，壓喺場景底部）
-        var counter = UIKit.Rect(_nightScreen, 0, CounterY, DesignW, CounterH, Color.white, "Counter");
+        var counter = UIKit.Rect(_nightScreen, 0, _counterY, DesignW, CounterH, Color.white, "Counter");
         var cSpr = LoadSprite("theme/counter");
         if (cSpr != null) { counter.sprite = cSpr; counter.color = Color.white; counter.preserveAspect = false; }
         else counter.color = new Color(0.20f, 0.13f, 0.08f);
 
         // 木枱面以下：深木底（用同一塊木紋壓暗）
-        var panel = UIKit.Rect(_nightScreen, 0, PanelY, DesignW, DesignH - PanelY, Color.white, "WoodPanel");
+        var panel = UIKit.Rect(_nightScreen, 0, _panelY, DesignW, _H - _panelY, Color.white, "WoodPanel");
         if (cSpr != null) { panel.sprite = cSpr; panel.color = new Color(0.42f, 0.36f, 0.30f); }
 
         // 對白（浮喺場景底部、枱面上方）
-        var box = UIKit.Rect(_nightScreen, 40, 960, DesignW - 80, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
+        var box = UIKit.Rect(_nightScreen, 40, _panelY - 260f, DesignW - 80, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
         box.sprite = StyleKit.Round(22); box.type = Image.Type.Sliced;
         _dialogue = UIKit.Label(box.transform, 26, 0, DesignW - 132, 110, "「我係 5B 梁太，開門啦。」", 42, Paper, TextAnchor.MiddleLeft);
         _dialogue.fontStyle = FontStyle.Bold;
@@ -162,9 +197,9 @@ public class TongLauApp : MonoBehaviour
         for (int i = 0; i < tools.Length; i++)
         {
             float x = ToolX0 + i * (ToolW + ToolGap);
-            var outer = UIKit.Rect(_nightScreen, x - 2, ToolY - 2, ToolW + 4, ToolH + 4, new Color(0.50f, 0.44f, 0.34f, 0.9f), "ToolBorder" + i);
+            var outer = UIKit.Rect(_nightScreen, x - 2, _toolY - 2, ToolW + 4, ToolH + 4, new Color(0.50f, 0.44f, 0.34f, 0.9f), "ToolBorder" + i);
             outer.sprite = StyleKit.Round(36); outer.type = Image.Type.Sliced;
-            var cell = UIKit.Rect(_nightScreen, x, ToolY, ToolW, ToolH, new Color(0.13f, 0.11f, 0.09f), "Tool" + i);
+            var cell = UIKit.Rect(_nightScreen, x, _toolY, ToolW, ToolH, new Color(0.13f, 0.11f, 0.09f), "Tool" + i);
             cell.sprite = StyleKit.Round(32); cell.type = Image.Type.Sliced;
             var icon = UIKit.Rect(cell.transform, 8, 8, ToolW - 16, ToolH - 16, Color.white, "Icon");
             var spr = LoadSprite(keys[i]);
@@ -173,7 +208,7 @@ public class TongLauApp : MonoBehaviour
         }
 
         // 兩個大掣
-        var open = UIKit.Rect(_nightScreen, BtnLX, BtnY, BtnW, BtnH, Color.white, "OpenBtn");
+        var open = UIKit.Rect(_nightScreen, BtnLX, _btnY, BtnW, BtnH, Color.white, "OpenBtn");
         var openSpr = LoadSprite("theme/btn_open");
         if (openSpr != null) { open.sprite = openSpr; open.preserveAspect = true; }
         else
@@ -182,7 +217,7 @@ public class TongLauApp : MonoBehaviour
             UIKit.Label(open.transform, 0, 0, BtnW, BtnH, "開 閘", 96, Paper).fontStyle = FontStyle.Bold;
         }
 
-        var deny = UIKit.Rect(_nightScreen, BtnRX, BtnY, BtnW, BtnH, Color.white, "DenyBtn");
+        var deny = UIKit.Rect(_nightScreen, BtnRX, _btnY, BtnW, BtnH, Color.white, "DenyBtn");
         var denySpr = LoadSprite("theme/btn_deny");
         if (denySpr != null) { deny.sprite = denySpr; deny.preserveAspect = true; }
         else
@@ -191,7 +226,7 @@ public class TongLauApp : MonoBehaviour
             UIKit.Label(deny.transform, 0, 0, BtnW, BtnH, "唔 開", 96, Paper).fontStyle = FontStyle.Bold;
         }
 
-        _toast = UIKit.Label(_nightScreen, 0, 1875, DesignW, 45, "", 30, Amber);
+        _toast = UIKit.Label(_nightScreen, 0, _toastY, DesignW, 45, "", 30, Amber);
     }
 
     static Sprite LoadSprite(string resPath)
@@ -229,11 +264,11 @@ public class TongLauApp : MonoBehaviour
     {
         if (_titleScreen.gameObject.activeSelf)
         {
-            if (y >= 1100 && y <= 1440) ShowNight();
+            if (y >= (_H - DesignH) * 0.5f + 1100 && y <= (_H - DesignH) * 0.5f + 1440) ShowNight();
             return;
         }
 
-        if (y >= BtnY && y <= BtnY + BtnH)
+        if (y >= _btnY && y <= _btnY + BtnH)
         {
             if (x >= BtnLX && x <= BtnLX + BtnW) { Toast("（骨架）開閘 · 之後接 Core 判定"); AdvanceClock(); }
             else if (x >= BtnRX && x <= BtnRX + BtnW) { Toast("（骨架）唔開 · 之後接 Core 判定"); AdvanceClock(); }
