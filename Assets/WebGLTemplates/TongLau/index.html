@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#2a1a0e">
+  <meta name="theme-color" content="#0b1412">
   <title>{{{ PRODUCT_NAME }}}</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #2a1a0e;
+      background: #0b1412;
       font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
       user-select: none; -webkit-user-select: none;
       touch-action: none;
@@ -21,7 +21,7 @@
       position: fixed; inset: 0; z-index: 2;
       background-image: url("TemplateData/splash.jpg");
       background-size: cover;
-      background-position: center top;
+      background-position: center center;
       background-repeat: no-repeat;
       transition: opacity .4s ease;
     }
@@ -30,7 +30,7 @@
     #scrim {
       position: absolute; left: 0; right: 0; bottom: 0;
       height: 22%;
-      background: linear-gradient(to top, rgba(24, 12, 4, .82), rgba(24, 12, 4, 0));
+      background: linear-gradient(to top, rgba(4, 10, 9, .86), rgba(4, 10, 9, 0));
       pointer-events: none;
     }
 
@@ -71,7 +71,7 @@
       display: none;
       position: fixed; inset: 0;
       width: 100%; height: 100%;
-      background: #2a1a0e;
+      background: #0b1412;
       outline: none;
     }
     body.ready #unity-canvas { display: block; }
