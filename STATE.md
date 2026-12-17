@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 v0.2.0：UI 版面跟參考圖）
+- 未上線（骨架階段 **v0.3.0**：UI 版面跟參考圖 + 用戶提供按鈕／工具美術）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
