@@ -156,9 +156,17 @@ public class TongLauApp : MonoBehaviour
         if (visSpr != null) { vis.sprite = visSpr; vis.color = Color.white; vis.preserveAspect = true; }
 
         // 3) 綠色鐵閘（喺訪客前面）
-        var gate = UIKit.Rect(_scene, imgX, 0, imgW, imgH, Color.white, "Gate");
         var gateSpr = LoadSprite("theme/gate");
-        if (gateSpr != null) { gate.sprite = gateSpr; gate.color = Color.white; }
+        var gate = UIKit.Rect(_scene, imgX, 0, imgW, imgH, Color.white, "Gate");
+        if (gateSpr != null)
+        {
+            // 鐵閘圖同背景闊高比唔一定一樣：按鐵閘自己比例、水平置中（唔好拉闊）
+            float gAspect = gateSpr.rect.width / gateSpr.rect.height;
+            float gW = imgH * gAspect;
+            gate.rectTransform.sizeDelta = new Vector2(gW, imgH);
+            gate.rectTransform.anchoredPosition = new Vector2((DesignW - gW) * 0.5f, 0f);
+            gate.sprite = gateSpr; gate.color = Color.white;
+        }
         else gate.color = new Color(1f, 1f, 1f, 0f);
 
         // 4) 木枱面（counter，壓喺場景底部）
