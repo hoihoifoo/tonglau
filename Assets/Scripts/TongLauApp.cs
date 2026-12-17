@@ -24,7 +24,7 @@ public class TongLauApp : MonoBehaviour
     const float TopH = 84f;
     const float SceneY = 84f, SceneH = 1016f;
     const float ToolY = 1120f, ToolH = 222f, ToolW = 222f, ToolGap = 22f, ToolX0 = 63f;
-    const float BtnY = 1400f, BtnH = 250f, BtnW = 492f, BtnLX = 40f, BtnRX = 548f;
+    const float BtnY = 1392f, BtnH = 236f, BtnW = 492f, BtnLX = 40f, BtnRX = 548f;
 
     static readonly Color Ink = new Color(0.09f, 0.09f, 0.11f);
     static readonly Color Paper = new Color(0.93f, 0.89f, 0.80f);
@@ -141,14 +141,24 @@ public class TongLauApp : MonoBehaviour
             else { icon.color = new Color(1f, 1f, 1f, 0f); UIKit.Label(cell.transform, 0, 0, ToolW, ToolH, tools[i], 34, new Color(0.85f, 0.80f, 0.70f)); }
         }
 
-        // 兩個大掣
-        var open = UIKit.Rect(_nightScreen, BtnLX, BtnY, BtnW, BtnH, Moss, "OpenBtn");
-        open.sprite = StyleKit.Round(40); open.type = Image.Type.Sliced;
-        UIKit.Label(open.transform, 0, 0, BtnW, BtnH, "開 閘", 96, Paper).fontStyle = FontStyle.Bold;
+        // 兩個大掣（用用戶提供嘅按鈕美術；冇圖就退返色塊+文字）
+        var open = UIKit.Rect(_nightScreen, BtnLX, BtnY, BtnW, BtnH, Color.white, "OpenBtn");
+        var openSpr = LoadSprite("theme/btn_open");
+        if (openSpr != null) { open.sprite = openSpr; open.preserveAspect = true; }
+        else
+        {
+            open.color = Moss; open.sprite = StyleKit.Round(40); open.type = Image.Type.Sliced;
+            UIKit.Label(open.transform, 0, 0, BtnW, BtnH, "開 閘", 96, Paper).fontStyle = FontStyle.Bold;
+        }
 
-        var deny = UIKit.Rect(_nightScreen, BtnRX, BtnY, BtnW, BtnH, Blood, "DenyBtn");
-        deny.sprite = StyleKit.Round(40); deny.type = Image.Type.Sliced;
-        UIKit.Label(deny.transform, 0, 0, BtnW, BtnH, "唔 開", 96, Paper).fontStyle = FontStyle.Bold;
+        var deny = UIKit.Rect(_nightScreen, BtnRX, BtnY, BtnW, BtnH, Color.white, "DenyBtn");
+        var denySpr = LoadSprite("theme/btn_deny");
+        if (denySpr != null) { deny.sprite = denySpr; deny.preserveAspect = true; }
+        else
+        {
+            deny.color = Blood; deny.sprite = StyleKit.Round(40); deny.type = Image.Type.Sliced;
+            UIKit.Label(deny.transform, 0, 0, BtnW, BtnH, "唔 開", 96, Paper).fontStyle = FontStyle.Bold;
+        }
 
         _toast = UIKit.Label(_nightScreen, 0, 1700, DesignW, 70, "", 38, Amber);
     }
