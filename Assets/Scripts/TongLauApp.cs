@@ -22,6 +22,7 @@ public class TongLauApp : MonoBehaviour
     Image _timeFill;
     Text _toast;
     Text _dialogue;
+    RectTransform _startBtn, _openBtn, _denyBtn;
 
     // 版面（1080 闊；實際高度跟機種，Expand 下 ≥1920）
     float _H = DesignH;                 // 畫布實際高（19.5:9 會去到 2340）
@@ -123,6 +124,7 @@ public class TongLauApp : MonoBehaviour
             new Color(0.86f, 0.82f, 0.74f));
 
         var btn = UIKit.Rect(_titleScreen, 190, 1150 + dy, 700, 190, Paper, "StartBtn");
+        _startBtn = btn.rectTransform;
         btn.sprite = StyleKit.Round(42); btn.type = Image.Type.Sliced;
         UIKit.Label(btn.transform, 0, 0, 700, 190, "開 始 夜 更", 72, Ink).fontStyle = FontStyle.Bold;
         UIKit.Label(_titleScreen, 0, 1400 + dy, DesignW, 60, "v0.8 · 測試版", 30, new Color(0.62f, 0.58f, 0.50f));
@@ -216,6 +218,7 @@ public class TongLauApp : MonoBehaviour
 
         // 兩個大掣
         var open = UIKit.Rect(_nightScreen, BtnLX, _btnY, BtnW, BtnH, Color.white, "OpenBtn");
+        _openBtn = open.rectTransform;
         var openSpr = LoadSprite("theme/btn_open");
         if (openSpr != null) { open.sprite = openSpr; open.preserveAspect = true; }
         else
@@ -225,6 +228,7 @@ public class TongLauApp : MonoBehaviour
         }
 
         var deny = UIKit.Rect(_nightScreen, BtnRX, _btnY, BtnW, BtnH, Color.white, "DenyBtn");
+        _denyBtn = deny.rectTransform;
         var denySpr = LoadSprite("theme/btn_deny");
         if (denySpr != null) { deny.sprite = denySpr; deny.preserveAspect = true; }
         else
@@ -266,30 +270,28 @@ public class TongLauApp : MonoBehaviour
         _nightScreen.gameObject.SetActive(true);
     }
 
-    // ---------- 輸入（hit-test，唔用 EventSystem） ----------
+    // ---------- 輸入：用 RectTransformUtility hit-test（Overlay canvas 用 camera=null） ----------
     void Update()
     {
         if (!Input.GetMouseButtonDown(0)) return;
-        var cam = Camera.main;
-        if (cam == null) return;
-        Vector3 w = cam.ScreenToWorldPoint(Input.mousePosition);
-        float sx = (w.x - _root.position.x) / _root.localScale.x + DesignW * 0.5f;
-        float sy = DesignH * 0.5f - (w.y - _root.position.y) / _root.localScale.y;
-        Tap(sx, sy);
-    }
+        var pos = (Vector2)Input.mousePosition;
 
-    void Tap(float x, float y)
-    {
         if (_titleScreen.gameObject.activeSelf)
         {
-            if (y >= (_H - DesignH) * 0.5f + 1130 && y <= (_H - DesignH) * 0.5f + 1360) ShowNight();
+            if (_startBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_startBtn, pos, null))
+                ShowNight();
             return;
         }
 
-        if (y >= _btnY && y <= _btnY + BtnH)
+        if (_openBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_openBtn, pos, null))
         {
-            if (x >= BtnLX && x <= BtnLX + BtnW) { Toast("（骨架）開閘 · 之後接 Core 判定"); AdvanceClock(); }
-            else if (x >= BtnRX && x <= BtnRX + BtnW) { Toast("（骨架）唔開 · 之後接 Core 判定"); AdvanceClock(); }
+            Toast("（骨架）開閘 · 之後接 Core 判定");
+            AdvanceClock();
+        }
+        else if (_denyBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_denyBtn, pos, null))
+        {
+            Toast("（骨架）唔開 · 之後接 Core 判定");
+            AdvanceClock();
         }
     }
 
