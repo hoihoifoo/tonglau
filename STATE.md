@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 **v0.5.0**：底部三件（枱／工具／大掣）改為貼底，19.5:9 機唔會再留黑邊）
+- 未上線（骨架階段 **v0.6.0**：枱面物件（暖水壺／電話／登記簿夾）按概念圖放好）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -33,6 +33,9 @@
     `_sceneH = _panelY − SceneY`；背景圖 cover（3:4 圖，唔夠高就 1080 闊上下裁）。
     截圖測高機：`TL_H=2340 Unity … -executeMethod Shot.Run` → `/tmp/tonglau_night_tall.png`
   - 標題畫面內容垂直置中：`dy = (_H − 1920) × 0.5`
+  - **枱面物件（v0.6）**：`Prop(res, x, bottomY, w)`（高度跟原圖比例，bottomY 貼枱面，x 相對 `_counterY`）：
+    `prop_thermos` x−20 w104、`prop_phone` x232 w250、`prop_clipboard` x786 w380
+  - 對白框改為 (210, `_counterY−250`, 830×110)，唔會遮住枱面物件
   - 標題畫面用 `bg_gate` 壓暗做底（v0.4 加）
 - `Assets/Scripts/`：從 CatTaro 抄嘅通用件 `UIKit.cs`、`Tween.cs`、`Loc.cs`、`AudioDirector.cs`、`StyleKit.cs`
 - `Assets/Editor/ProjectSetup.cs`：`Setup()`（建場景）＋ `BuildWebGL()`

@@ -164,14 +164,20 @@ public class TongLauApp : MonoBehaviour
         if (cSpr != null) { counter.sprite = cSpr; counter.color = Color.white; counter.preserveAspect = false; }
         else counter.color = new Color(0.20f, 0.13f, 0.08f);
 
+        // 5) 枱面物件（跟概念圖：紅色暖水壺左邊、電話中左、登記簿夾右邊）
+        float cy = _counterY;
+        Prop("theme/prop_thermos", -20f, cy + 185f, 104f);
+        Prop("theme/prop_phone", 232f, cy + 178f, 250f);
+        Prop("theme/prop_clipboard", 786f, cy + 196f, 380f);
+
         // 木枱面以下：深木底（用同一塊木紋壓暗）
         var panel = UIKit.Rect(_nightScreen, 0, _panelY, DesignW, _H - _panelY, Color.white, "WoodPanel");
         if (cSpr != null) { panel.sprite = cSpr; panel.color = new Color(0.42f, 0.36f, 0.30f); }
 
         // 對白（浮喺場景底部、枱面上方）
-        var box = UIKit.Rect(_nightScreen, 40, _panelY - 260f, DesignW - 80, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
+        var box = UIKit.Rect(_nightScreen, 210, _counterY - 250f, DesignW - 250, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
         box.sprite = StyleKit.Round(22); box.type = Image.Type.Sliced;
-        _dialogue = UIKit.Label(box.transform, 26, 0, DesignW - 132, 110, "「我係 5B 梁太，開門啦。」", 42, Paper, TextAnchor.MiddleLeft);
+        _dialogue = UIKit.Label(box.transform, 26, 0, DesignW - 300, 110, "「我係 5B 梁太，開門啦。」", 42, Paper, TextAnchor.MiddleLeft);
         _dialogue.fontStyle = FontStyle.Bold;
 
         // 頂欄（放最後，蓋住場景頂）
@@ -227,6 +233,17 @@ public class TongLauApp : MonoBehaviour
         }
 
         _toast = UIKit.Label(_nightScreen, 0, _toastY, DesignW, 45, "", 30, Amber);
+    }
+
+    /// <summary>枱面物件：x＝左邊、bottomY＝底部（貼住枱面）、w＝闊；高度跟原圖比例。</summary>
+    RectTransform Prop(string res, float x, float bottomY, float w)
+    {
+        var tex = Resources.Load<Texture2D>(res);
+        if (tex == null) return null;
+        float h = w * tex.height / tex.width;
+        var img = UIKit.Rect(_nightScreen, x, bottomY - h, w, h, Color.white, res);
+        img.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        return img.rectTransform;
     }
 
     static Sprite LoadSprite(string resPath)
