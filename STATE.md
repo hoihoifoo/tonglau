@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 **v0.3.0**：UI 版面跟參考圖 + 用戶提供按鈕／工具美術）
+- 未上線（骨架階段 **v0.4.0**：場景背景＋鐵閘＋木枱面已上；版面跟參考圖）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -21,12 +21,14 @@
 
 ## 現有檔案（phase 0 骨架）
 - `Assets/Scripts/TongLauApp.cs`：Canvas（1080×1920 Expand）、標題畫面、**夜更畫面已跟用戶 UI 參考圖排版**：
-  - 頂欄 h84：第 N 晚（左）／時鐘（中）／3 個紅色安全度圓盾（x700,750,800）／時間條 180×26 @x868（fill `_timeFill`）
-  - 場景區 y84–1100（bg 讀 `Resources/theme/bg_gate`，冇就用深色底）；訪客立繪位 (430,180,430,800) 讀 `theme/visitor_test`
-  - 對白框 y960 h120（圓角、半透明、42 號粗體）
-  - 工具列：4 格 222×222、gap 22、x0 63、y 1120；圖讀 `theme/tool_{book,rules,torch,intercom}`，冇就顯示文字
-  - 大掣：開閘 (40,1400,492×250) 深綠、唔開 (548,1400,492×250) 深紅，字 96 粗體；圓角用 `StyleKit.Round(40)`
-  - 撳大掣 → toast + 時間條每次 +15px（12 個訪客填滿）
+  - 頂欄 h100：第 N 晚（左）／時鐘（中）／3 個紅色安全度圓盾（x700,750,800）／時間條 180×26 @x868（fill `_timeFill`）
+  - 場景 y100–1310（`RectMask2D`）：`bg_gate`（1080×1440，`SceneImgCrop=0`）→ 訪客 `visitor_test` (400,240,420×1000) → `gate.png`（同尺寸蓋面）→ `counter.png` 枱面 y1110 h200
+  - 枱面以下 y1310–1920：`counter` 壓暗做底
+  - 對白框 (40,960,1000×110) 半透明圓角
+  - 工具列：4 格 245×245、gap 20、x0 20、y 1340；圖讀 `theme/tool_*`
+  - 大掣：開閘 (30,1620,480×250)、唔開 (540,1620,480×250)，直接讀 `btn_open` / `btn_deny`
+  - 撳大掣 → toast（y1875）+ 時間條每次 +15px（12 個訪客填滿）
+  - 標題畫面用 `bg_gate` 壓暗做底（v0.4 加）
 - `Assets/Scripts/`：從 CatTaro 抄嘅通用件 `UIKit.cs`、`Tween.cs`、`Loc.cs`、`AudioDirector.cs`、`StyleKit.cs`
 - `Assets/Editor/ProjectSetup.cs`：`Setup()`（建場景）＋ `BuildWebGL()`
 - `Assets/WebGLTemplates/TongLau/`：載入畫面模板（**仲係 CatTaro 嘅 splash.jpg／paw.png，要換**）

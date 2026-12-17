@@ -16,6 +16,6 @@ public class UiTextureImporter : AssetPostprocessor
         ti.filterMode = FilterMode.Trilinear;
         ti.alphaIsTransparency = true;
         ti.textureCompression = TextureImporterCompression.Uncompressed;
-        ti.maxTextureSize = 1024;
+        ti.maxTextureSize = 2048;
     }
 }
