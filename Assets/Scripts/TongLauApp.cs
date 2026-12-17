@@ -43,6 +43,9 @@ public class TongLauApp : MonoBehaviour
 
     void Start()
     {
+        // 本作繁體中文為主：一定要先轉 ZH，否則 UIKit.Font 會用 Baloo2（冇中文），
+        // 編輯器有 OS font fallback 睇唔出，WebGL 就會全部中文變空白。
+        Loc.Current = Lang.ZH;
         BuildCanvas();
         BuildTitle();
         BuildNightShell();
