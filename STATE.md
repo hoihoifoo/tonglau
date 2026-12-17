@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 **v0.6.0**：枱面物件（暖水壺／電話／登記簿夾）按概念圖放好）
+- 未上線（骨架階段 **v0.8.0**：字型重新 subset；標題畫面修好）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -61,4 +61,7 @@ $U -batchmode -quit -projectPath . -executeMethod ProjectSetup.Setup
 $U -batchmode -quit -projectPath . -executeMethod ProjectSetup.BuildWebGL -buildTarget WebGL -logFile /tmp/tl_webgl.log
 grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 ```
+- **加咗新嘅中文 UI 字串之後一定要重跑**：`python3 tools/gen_font_subset.py`
+  （由全部 `.cs` + `docs/*.md` 抽字；用 jf open 粉圓 v2.0 重新 subset → `Assets/Resources/Fonts/cjk_round.ttf`。
+  唔跑嘅話新字會變空白／豆腐。現時 821 字 / 295KB）
 - 改完大嘢：更新呢個檔 → `git add -A && git commit && git tag tonglau-v<ver>`
