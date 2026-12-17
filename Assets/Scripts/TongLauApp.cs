@@ -208,20 +208,25 @@ public class TongLauApp : MonoBehaviour
         _timeFill = UIKit.Rect(barBg.transform, 0, 0, 90, 26, Amber, "TimeFill");
         _timeFill.sprite = StyleKit.Round(13); _timeFill.type = Image.Type.Sliced;
 
-        // 工具列：4 個格
+        // 工具列：4 個格（新圖已包含金棕邊框＋深色底，整格就用晒張圖；冇圖才畫框）
         var tools = new[] { "登記簿", "守則", "手電筒", "對講機" };
         var keys = new[] { "theme/tool_book", "theme/tool_rules", "theme/tool_torch", "theme/tool_intercom" };
         for (int i = 0; i < tools.Length; i++)
         {
             float x = ToolX0 + i * (ToolW + ToolGap);
+            var spr = LoadSprite(keys[i]);
+            if (spr != null)
+            {
+                var tile = UIKit.Rect(_nightScreen, x, _toolY, ToolW, ToolH, Color.white, "Tool" + i);
+                tile.sprite = spr;
+                tile.preserveAspect = true;
+                continue;
+            }
             var outer = UIKit.Rect(_nightScreen, x - 2, _toolY - 2, ToolW + 4, ToolH + 4, new Color(0.50f, 0.44f, 0.34f, 0.9f), "ToolBorder" + i);
             outer.sprite = StyleKit.Round(36); outer.type = Image.Type.Sliced;
             var cell = UIKit.Rect(_nightScreen, x, _toolY, ToolW, ToolH, new Color(0.13f, 0.11f, 0.09f), "Tool" + i);
             cell.sprite = StyleKit.Round(32); cell.type = Image.Type.Sliced;
-            var icon = UIKit.Rect(cell.transform, 8, 8, ToolW - 16, ToolH - 16, Color.white, "Icon");
-            var spr = LoadSprite(keys[i]);
-            if (spr != null) { icon.sprite = spr; icon.preserveAspect = true; }
-            else { icon.color = new Color(1f, 1f, 1f, 0f); UIKit.Label(cell.transform, 0, 0, ToolW, ToolH, tools[i], 34, new Color(0.85f, 0.80f, 0.70f)); }
+            UIKit.Label(cell.transform, 0, 0, ToolW, ToolH, tools[i], 34, new Color(0.85f, 0.80f, 0.70f));
         }
 
         // 兩個大掣
