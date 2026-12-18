@@ -502,7 +502,10 @@ public class TongLauApp : MonoBehaviour
         if (_rainRoot != null) _rainRoot.gameObject.SetActive(false);
         if (_sceneBg != null)
         {
-            var spr = LoadSprite(data.isRaining ? "theme/bg_rain" : "theme/bg_gate");
+            // 每晩背景：1 = 乾、2 = 落雨、3 = 霧（之後嘅晚預設用乾版）
+            string bgName = n == 2 ? "theme/bg_rain" : (n == 3 ? "theme/bg_fog" : "theme/bg_gate");
+            var spr = LoadSprite(bgName);
+            if (spr == null) spr = LoadSprite("theme/bg_gate");
             if (spr != null) _sceneBg.sprite = spr;
         }
         RefreshNight();

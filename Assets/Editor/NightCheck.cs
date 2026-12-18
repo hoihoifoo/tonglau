@@ -78,6 +78,7 @@ public static class NightCheck
         Shoot("/tmp/tonglau_torch" + suf + ".png");
         typeof(TongLauApp).GetMethod("ClosePanels", F).Invoke(app, null);
         typeof(TongLauApp).GetMethod("StartNight", F).Invoke(app, new object[] { 3 });
+        Shoot("/tmp/tonglau_n3" + suf + ".png");
         var rr = (RectTransform)typeof(TongLauApp).GetField("_rainRoot", F).GetValue(app);
         Debug.Log("NIGHTCHECK rain3=" + (rr != null && rr.gameObject.activeSelf));
         typeof(TongLauApp).GetMethod("OpenIntercom", F).Invoke(app, null);
