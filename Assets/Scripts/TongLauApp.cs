@@ -480,15 +480,14 @@ public class TongLauApp : MonoBehaviour
 
         float ty = _H * 0.06f + ih + 30f;
         var ink = new Color(0.86f, 0.84f, 0.76f);
-        _introLines.Clear();
         var l1 = UIKit.Label(ov, 60, ty, DesignW - 120, 66, "「你係新嚟嘅看更？」", 46, ink, TextAnchor.MiddleCenter);
         l1.font = PanelUi.Kai;
         var l2 = UIKit.Label(ov, 60, ty + 70, DesignW - 120, 66, "「我係忠伯。以前守呢度。」", 46, ink, TextAnchor.MiddleCenter);
         l2.font = PanelUi.Kai;
         var l3 = UIKit.Label(ov, 60, ty + 160, DesignW - 120, 74, "「記住——唔好開錯門。」", 54, new Color(0.75f, 0.22f, 0.18f), TextAnchor.MiddleCenter);
         l3.font = PanelUi.Kai;
-        _introLines.Add(l1); _introLines.Add(l2); _introLines.Add(l3);
-        l2.gameObject.SetActive(false);
+        _introLines.Clear();
+        _introLines.Add(l3);      // 第 2 步（第 1 步＝l1+l2 一齊出，對應忠伯第一段錄音）
         l3.gameObject.SetActive(false);
         _introPlayHint = UIKit.Label(ov, 0, _H - 150, DesignW, 50, "撳一下 · 開始第 1 晚", 30, new Color(0.86f, 0.84f, 0.76f, 0.5f), TextAnchor.MiddleCenter);
 
@@ -787,11 +786,11 @@ public class TongLauApp : MonoBehaviour
 
         if (_introOverlay != null && _introOverlay.gameObject.activeSelf)
         {
-            _introTaps++;
-            if (_introTaps < _introLines.Count)
+            if (_introTaps == 0)
             {
-                _introLines[_introTaps].gameObject.SetActive(true);
-                PlayVoice("intro_" + (_introTaps + 1));
+                _introTaps = 1;
+                _introLines[0].gameObject.SetActive(true);   // 第 3 句
+                PlayVoice("intro_3");
             }
             else
             {
@@ -808,9 +807,9 @@ public class TongLauApp : MonoBehaviour
                 if (_introOverlay != null)
                 {
                     _introTaps = 0;
-                    for (int i = 0; i < _introLines.Count; i++) _introLines[i].gameObject.SetActive(i == 0);
+                    for (int i = 0; i < _introLines.Count; i++) _introLines[i].gameObject.SetActive(false);
                     _introOverlay.gameObject.SetActive(true);
-                    PlayVoice("intro_1");
+                    PlayVoice("intro_12");
                 }
                 else ShowNight();
             }

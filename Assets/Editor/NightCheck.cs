@@ -98,8 +98,8 @@ public static class NightCheck
         Shoot("/tmp/tonglau_win" + suf + ".png");
 
         var clip1 = Resources.Load<AudioClip>("Audio/n1_0");
-        var clipi = Resources.Load<AudioClip>("Audio/intro_1");
-        Debug.Log("NIGHTCHECK voice n1_0=" + (clip1 != null) + " intro_1=" + (clipi != null)
+        var clipi = Resources.Load<AudioClip>("Audio/intro_12");
+        Debug.Log("NIGHTCHECK voice n1_0=" + (clip1 != null) + " intro_12=" + (clipi != null)
                   + " count=" + Resources.LoadAll<AudioClip>("Audio").Length);
 
         Debug.Log("NIGHTCHECK=" + (ok && correctOk && openOk && denyOk && n23 ? "OK" : "FAIL"));

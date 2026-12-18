@@ -26,13 +26,10 @@ VOICE = {
 DEFAULT = (1.0, 175)
 
 # 已由用戶錄音取代嘅角色：唔好覆蓋佢哋嘅檔（n1_0 / n2_3 / n3_1 係 阿 Ken）
-HAND_MADE = {"阿 Ken"}
+HAND_MADE = {"阿 Ken", "忠伯"}
 
-INTRO = [
-    ("intro_1", "忠伯", "你係新嚟嘅看更？"),
-    ("intro_2", "忠伯", "我係忠伯。以前守呢度。"),
-    ("intro_3", "忠伯", "記住，唔好開錯門。"),
-]
+# 忠伯聲由用戶錄音提供：intro_12.mp3（頭兩句一齊）+ intro_3.mp3（最後一句）
+INTRO = []
 
 
 def synth(out_name, who, text):
