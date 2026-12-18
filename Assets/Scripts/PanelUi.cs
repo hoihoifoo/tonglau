@@ -93,16 +93,17 @@ public static class PanelUi
     static float Header(Transform c, float w, string kicker, string title, string sub, string stamp, float y)
     {
         L(c, 44, y + 28, w - 220, 46, kicker, 32, Ink3);
-        L(c, 44, y + 70, w - 220, 110, title, 84, Ink, Serif, TextAnchor.MiddleLeft, true);
+        L(c, 44, y + 70, w - 310, 110, title, 84, Ink, Serif, TextAnchor.MiddleLeft, true);
         if (!string.IsNullOrEmpty(sub)) L(c, 44, y + 184, w - 60, 52, sub, 36, Ink2);
 
         if (!string.IsNullOrEmpty(stamp))
         {
-            float sw = W(stamp, 32) + 48f;
-            var st = UIKit.Rect(c, w - sw - 22, y + 28, sw, 70, new Color(0, 0, 0, 0), "Stamp").rectTransform;
-            var frame = UIKit.Rect(st, 0, 0, sw, 70, new Color(Red.r, Red.g, Red.b, 0.14f), "StampFrame");
-            frame.sprite = StyleKit.Round(8); frame.type = Image.Type.Sliced;
-            L(st, 0, 0, sw, 70, stamp, 32, Red, Serif, TextAnchor.MiddleCenter, true);
+            // 印章：放大、向左收入啲、位置低啲
+            float sw = W(stamp, 50) + 70f;
+            var st = UIKit.Rect(c, w - sw - 54, y + 78, sw, 112, new Color(0, 0, 0, 0), "Stamp").rectTransform;
+            var frame = UIKit.Rect(st, 0, 0, sw, 112, new Color(Red.r, Red.g, Red.b, 0.12f), "StampFrame");
+            frame.sprite = StyleKit.Round(10); frame.type = Image.Type.Sliced;
+            L(st, 0, 0, sw, 112, stamp, 50, Red, Serif, TextAnchor.MiddleCenter, true);
             st.localEulerAngles = new Vector3(0f, 0f, 8f);
         }
 

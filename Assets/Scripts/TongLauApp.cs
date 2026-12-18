@@ -288,9 +288,10 @@ public class TongLauApp : MonoBehaviour
         vp.gameObject.AddComponent<RectMask2D>();
         content = UIKit.Place(vp, 0, 0, DesignW, 100f, "ScrollContent");
 
-        var x = UIKit.Rect(overlay, DesignW - 40 - 96, 12, 96, 96, new Color(0.10f, 0.09f, 0.08f, 0.95f), "CloseX");
+        // 關閉掣：米紙色圓底 + 深墨色 ✕（之前深底深字，同頂欄撈埋一齊睇唔到）
+        var x = UIKit.Rect(overlay, DesignW - 36 - 112, 6, 112, 112, new Color(0.953f, 0.914f, 0.800f), "CloseX");
         x.sprite = UIKit.Circle();
-        var xl = UIKit.Label(x.transform, 0, 0, 96, 96, "✕", 50, new Color(0.93f, 0.89f, 0.80f));
+        var xl = UIKit.Label(x.transform, 0, 0, 112, 112, "✕", 62, new Color(0.169f, 0.129f, 0.094f));
         xl.fontStyle = FontStyle.Bold;
         closeX = x.rectTransform;
 
