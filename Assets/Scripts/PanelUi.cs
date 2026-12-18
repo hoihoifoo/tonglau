@@ -169,12 +169,12 @@ public static class PanelUi
 
                     L(c, textX, ry, 380, 70, r.name, 50, Ink, Serif, TextAnchor.MiddleLeft, true);
                     float nameW = W(r.name, 50) + 16f;
-                    L(c, textX + nameW, ry + 18, 460, 66, r.job, 44, Ink2);
+                    L(c, textX + nameW, ry, 460, 70, r.job, 44, Ink2);   // 同人名同一個中線（ry+35）
 
                     string back = "返 " + r.returnTime;
                     float pw = W(back, 32) + 38f;
-                    Box(c, rightEdge - pw, ry + 10, pw, 54, Pill, 27, "Pill");
-                    L(c, rightEdge - pw, ry + 10, pw, 54, back, 32, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
+                    Box(c, rightEdge - pw, ry + 8, pw, 54, Pill, 27, "Pill");
+                    L(c, rightEdge - pw, ry + 8, pw, 54, back, 32, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
                     ry += 104f;
 
                     var chips = r.traits.Split('、');
