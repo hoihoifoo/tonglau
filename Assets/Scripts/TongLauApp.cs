@@ -498,7 +498,8 @@ public class TongLauApp : MonoBehaviour
         _panelOpen = false;
         if (_panelOverlay != null) _panelOverlay.gameObject.SetActive(false);
         if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
-        if (_rainRoot != null) _rainRoot.gameObject.SetActive(data.isRaining);
+        // 第 2 晚背景圖已經落緊雨，唔使再用 overlay 雨線（保持 false）
+        if (_rainRoot != null) _rainRoot.gameObject.SetActive(false);
         if (_sceneBg != null)
         {
             var spr = LoadSprite(data.isRaining ? "theme/bg_rain" : "theme/bg_gate");
