@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（**v0.18.0**：第 1–3 晚都可玩；落雨 overlay、手電筒（5 次）、對講機（3 次）、夜更報告→下一晚）
+- 未上線（**v0.18.5**：第 1–3 晚都可玩；落雨 overlay、手電筒（5 次）、對講機（3 次）、夜更報告→下一晚）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -100,3 +100,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 手電筒／對講機面板用 `PanelUi.BuildSimple(...)`（紙張＋✕＋可捲）
 - 落雨：`_rainRoot`（場景內、鐵閘之上）110 條斜雨線＋tint，`isRaining` 控制
 - `NightCheck` 加驗 night2/3 全對 → (3,100)，並出 `_n2` / `_torch` / `_intercom` 截圖
+
+
+## 場景背景（v0.18.5）
+- 每晩背景由 `StartNight(n)` 揀：1 = `theme/bg_gate.png`（乾）、2 = `theme/bg_rain.png`（落雨）、3 = `theme/bg_fog.png`（霧）；之後嘅晚預設乾版
+- 落雨夜唔再加 overlay 雨線（背景圖本身有雨），`isRaining` 只用嚟計手電筒「身上乾爽」同守則 6
+- `night2.json` 用落雨圖、`night3.json` 用霧圖；三張都係 960×1280
+- 角色名正確寫法：**忠伯**（唔係忠白）
