@@ -174,3 +174,8 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 症狀：忠伯第一段（intro_12）有時唔響，之後又正常
 - 原因：Unity WebGL 音訊 clip 嘅解碼係 async；`Resources.Load<AudioClip>` 返嚟時 `loadState == Loading`，即刻 `Play()` 會靜靜咁冇聲
 - 修法：`Start()` 用 `Resources.LoadAll<AudioClip>("Audio")` 逐個 `LoadAudioData()` 預載；`PlayVoice()` 如果 clip 未 Loaded 就 `StartCoroutine(PlayWhenReady(clip, token))` 等佢解碼完，用 `_voiceToken` 防止舊請求遲到蓋新聲；`StopVoice()` 會 `_voiceToken++`
+
+
+## 忠伯三句獨立錄音（v0.21.4）
+- 用戶再錄三段：`audio_67039a4629cd`（「你係新嚟嘅看更？」）→ intro_1、`audio_4f79543ba9b4`（「我係忠伯，以前守呢度」）→ intro_2、`audio_c9954c1dbe5c`（「記住，唔好開錯門」）→ intro_3；刪咗 intro_12
+- 開場回復三步：撳一下出一句、播一句；`_introLines` = [l1,l2,l3]
