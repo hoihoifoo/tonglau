@@ -42,6 +42,10 @@ public class TongLauApp : MonoBehaviour
     Image _sceneBg;
     Image _visImg;
     RectTransform _introOverlay;
+    Text _introPlayHint;
+    AudioSource _voice;
+    readonly List<Text> _introLines = new List<Text>();
+    int _introTaps;
     float _contentH, _scrollY, _viewH, _pressScroll;
     Vector2 _pressLocal;
     bool _press;
@@ -417,6 +421,11 @@ public class TongLauApp : MonoBehaviour
 
         BuildPanels();
         BuildIntro();
+        _voice = gameObject.AddComponent<AudioSource>();
+        _voice.playOnAwake = false;
+        _voice.loop = false;
+        _voice.volume = 0.95f;
+        _voice.spatialBlend = 0f;
     }
 
     // ---------- 面板（登記簿／守則）同夜更報告：可上下捲動 + 右上角 ✕ ----------
@@ -471,13 +480,17 @@ public class TongLauApp : MonoBehaviour
 
         float ty = _H * 0.06f + ih + 30f;
         var ink = new Color(0.86f, 0.84f, 0.76f);
+        _introLines.Clear();
         var l1 = UIKit.Label(ov, 60, ty, DesignW - 120, 66, "「你係新嚟嘅看更？」", 46, ink, TextAnchor.MiddleCenter);
         l1.font = PanelUi.Kai;
         var l2 = UIKit.Label(ov, 60, ty + 70, DesignW - 120, 66, "「我係忠伯。以前守呢度。」", 46, ink, TextAnchor.MiddleCenter);
         l2.font = PanelUi.Kai;
         var l3 = UIKit.Label(ov, 60, ty + 160, DesignW - 120, 74, "「記住——唔好開錯門。」", 54, new Color(0.75f, 0.22f, 0.18f), TextAnchor.MiddleCenter);
         l3.font = PanelUi.Kai;
-        UIKit.Label(ov, 0, _H - 150, DesignW, 50, "撳一下 · 開始第 1 晚", 30, new Color(0.86f, 0.84f, 0.76f, 0.5f), TextAnchor.MiddleCenter);
+        _introLines.Add(l1); _introLines.Add(l2); _introLines.Add(l3);
+        l2.gameObject.SetActive(false);
+        l3.gameObject.SetActive(false);
+        _introPlayHint = UIKit.Label(ov, 0, _H - 150, DesignW, 50, "撳一下 · 開始第 1 晚", 30, new Color(0.86f, 0.84f, 0.76f, 0.5f), TextAnchor.MiddleCenter);
 
         ov.gameObject.SetActive(false);
     }
@@ -565,6 +578,7 @@ public class TongLauApp : MonoBehaviour
             _visitorLabel.text = "";
             _timeFill.rectTransform.sizeDelta = new Vector2(180f, 26f);
             if (_visImg != null) { _visImg.enabled = false; }
+            StopVoice();
             ShowReport();
             return;
         }
@@ -581,6 +595,8 @@ public class TongLauApp : MonoBehaviour
             // 夜晚壓暗少少，等佢融入街燈
             _visImg.color = new Color(0.74f, 0.78f, 0.84f, 1f);
         }
+
+        PlayVoice("n" + _ns.Data.night + "_" + _ns.Index);
         _timeFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(18f, 180f * v.progress), 26f);
     }
 
@@ -771,8 +787,17 @@ public class TongLauApp : MonoBehaviour
 
         if (_introOverlay != null && _introOverlay.gameObject.activeSelf)
         {
-            _introOverlay.gameObject.SetActive(false);
-            ShowNight();
+            _introTaps++;
+            if (_introTaps < _introLines.Count)
+            {
+                _introLines[_introTaps].gameObject.SetActive(true);
+                PlayVoice("intro_" + (_introTaps + 1));
+            }
+            else
+            {
+                _introOverlay.gameObject.SetActive(false);
+                ShowNight();
+            }
             return;
         }
 
@@ -780,7 +805,13 @@ public class TongLauApp : MonoBehaviour
         {
             if (_startBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_startBtn, p, null))
             {
-                if (_introOverlay != null) _introOverlay.gameObject.SetActive(true);
+                if (_introOverlay != null)
+                {
+                    _introTaps = 0;
+                    for (int i = 0; i < _introLines.Count; i++) _introLines[i].gameObject.SetActive(i == 0);
+                    _introOverlay.gameObject.SetActive(true);
+                    PlayVoice("intro_1");
+                }
                 else ShowNight();
             }
             return;
@@ -812,6 +843,7 @@ public class TongLauApp : MonoBehaviour
 
     void BackToTitle()
     {
+        StopVoice();
         if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
         _panelOpen = false;
         if (_panelOverlay != null) _panelOverlay.gameObject.SetActive(false);
@@ -823,6 +855,21 @@ public class TongLauApp : MonoBehaviour
         if (_timeFill == null) return;
         float w = _timeFill.rectTransform.sizeDelta.x + 180f / 12f;
         _timeFill.rectTransform.sizeDelta = new Vector2(Mathf.Min(180f, w), _timeFill.rectTransform.sizeDelta.y);
+    }
+
+    void PlayVoice(string clip)
+    {
+        if (_voice == null) return;
+        var c = Resources.Load<AudioClip>("Audio/" + clip);
+        _voice.Stop();
+        if (c == null) { _voice.clip = null; return; }
+        _voice.clip = c;
+        _voice.Play();
+    }
+
+    void StopVoice()
+    {
+        if (_voice != null) _voice.Stop();
     }
 
     void Toast(string msg)
