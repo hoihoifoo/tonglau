@@ -171,7 +171,8 @@
       "progress": 0.06,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "chen_tai"
     },
     {
       "hour": "11:35pm",
@@ -186,7 +187,8 @@
       "progress": 0.12,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "li_bai"
     },
     {
       "hour": "12:05am",
@@ -201,7 +203,8 @@
       "progress": 0.2,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "huang_shinai"
     },
     {
       "hour": "12:40am",
@@ -216,7 +219,8 @@
       "progress": 0.3,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "aken"
     },
     {
       "hour": "1:20am",
@@ -231,7 +235,8 @@
       "progress": 0.48,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "chen_sheng"
     },
     {
       "hour": "1:55am",
@@ -246,7 +251,8 @@
       "progress": 0.58,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "liang_tai"
     },
     {
       "hour": "2:40am",
@@ -261,7 +267,8 @@
       "progress": 0.75,
       "shadow": false,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "lin_xiaojie"
     },
     {
       "hour": "3:40am",
@@ -276,7 +283,8 @@
       "progress": 0.88,
       "shadow": true,
       "wet": true,
-      "intercom": ""
+      "intercom": "",
+      "art": "chen_sheng"
     }
   ]
 }

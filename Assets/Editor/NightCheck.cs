@@ -56,6 +56,14 @@ public static class NightCheck
         typeof(TongLauApp).GetMethod("Start", F).Invoke(app, null);
         typeof(TongLauApp).GetMethod("ShowNight", F).Invoke(app, null);
         Shoot("/tmp/tonglau_n1" + suf + ".png");
+        var intro = (RectTransform)typeof(TongLauApp).GetField("_introOverlay", F).GetValue(app);
+        if (intro != null)
+        {
+            intro.gameObject.SetActive(true);
+            Shoot("/tmp/tonglau_intro" + suf + ".png");
+            intro.gameObject.SetActive(false);
+        }
+
         Debug.Log("N1 dialogue=" + ((Text)typeof(TongLauApp).GetField("_dialogue", F).GetValue(app)).text
                   + " clock=" + ((Text)typeof(TongLauApp).GetField("_clockLabel", F).GetValue(app)).text);
 

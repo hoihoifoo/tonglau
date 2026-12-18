@@ -173,7 +173,8 @@
       "progress": 0.05,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "li_bai"
     },
     {
       "hour": "11:30pm",
@@ -188,7 +189,8 @@
       "progress": 0.12,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "aken"
     },
     {
       "hour": "12:10am",
@@ -203,7 +205,8 @@
       "progress": 0.22,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "huang_shinai"
     },
     {
       "hour": "12:50am",
@@ -218,7 +221,8 @@
       "progress": 0.32,
       "shadow": true,
       "wet": false,
-      "intercom": "5B 有人接聽：「係呀，我喺屋企。」"
+      "intercom": "5B 有人接聽：「係呀，我喺屋企。」",
+      "art": "liang_tai"
     },
     {
       "hour": "1:30am",
@@ -233,7 +237,8 @@
       "progress": 0.45,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "chen_tai"
     },
     {
       "hour": "2:15am",
@@ -248,7 +253,8 @@
       "progress": 0.58,
       "shadow": true,
       "wet": false,
-      "intercom": "5B 梁太本人接聽：「我喺屋企喎，邊個撳鐘？」"
+      "intercom": "5B 梁太本人接聽：「我喺屋企喎，邊個撳鐘？」",
+      "art": "liang_tai"
     },
     {
       "hour": "2:50am",
@@ -263,7 +269,8 @@
       "progress": 0.68,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "feng_sheng"
     },
     {
       "hour": "3:33am",
@@ -278,7 +285,8 @@
       "progress": 0.82,
       "shadow": true,
       "wet": false,
-      "intercom": ""
+      "intercom": "",
+      "art": "zheng_xiaojie"
     },
     {
       "hour": "3:55am",
@@ -293,7 +301,8 @@
       "progress": 0.92,
       "shadow": false,
       "wet": false,
-      "intercom": "3B 冇人接聽。"
+      "intercom": "3B 冇人接聽。",
+      "art": "lin_xiaojie"
     }
   ]
 }

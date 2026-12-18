@@ -32,6 +32,7 @@ namespace TongLau.Core
         public bool shadow;        // 手電筒：地下有冇影
         public bool wet;           // 落雨夜：身上濕唔濕
         public string intercom;    // 對講機上樓問到嘅嘢（可空）
+        public string art;         // 立繪檔名（Resources/visitors/xxx）
     }
 
     [Serializable]
