@@ -38,6 +38,7 @@ public class TongLauApp : MonoBehaviour
     RectTransform _panelVp, _panelContent, _panelX, _reportVp, _reportContent, _reportX;
     RectTransform _vp, _scrollContent;
     RectTransform _rainRoot;
+    Image _sceneBg;
     float _contentH, _scrollY, _viewH, _pressScroll;
     Vector2 _pressLocal;
     bool _press;
@@ -284,6 +285,7 @@ public class TongLauApp : MonoBehaviour
 
         // 1) 走廊背景
         var bg = UIKit.Rect(_scene, imgX, 0, imgW, imgH, new Color(0.12f, 0.14f, 0.13f), "SceneBg");
+        _sceneBg = bg;
         var bgSpr = LoadSprite("theme/bg_gate");
         if (bgSpr != null) { bg.sprite = bgSpr; bg.color = Color.white; }
 
@@ -497,6 +499,11 @@ public class TongLauApp : MonoBehaviour
         if (_panelOverlay != null) _panelOverlay.gameObject.SetActive(false);
         if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
         if (_rainRoot != null) _rainRoot.gameObject.SetActive(data.isRaining);
+        if (_sceneBg != null)
+        {
+            var spr = LoadSprite(data.isRaining ? "theme/bg_rain" : "theme/bg_gate");
+            if (spr != null) _sceneBg.sprite = spr;
+        }
         RefreshNight();
     }
 
