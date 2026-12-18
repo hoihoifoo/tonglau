@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（骨架階段 **v0.8.0**：字型重新 subset；標題畫面修好）
+- 未上線（**v0.12.0**：第 1 晚可玩 — Core 判定＋登記簿／守則面板＋夜更報告）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -42,9 +42,17 @@
 - `Assets/WebGLTemplates/TongLau/`：載入畫面模板（**仲係 CatTaro 嘅 splash.jpg／paw.png，要換**）
 - 未建：`Assets/Core/`、存檔（CatTaro 嘅 `FileSaveStore` 依賴 CasualCore，暫時冇抄）
 
+## 已做（第 1 晚）
+- `Assets/Core/NightLogic.cs`（namespace `TongLau.Core`）：`ResidentRow`／`VisitorRow`／`NightData`／`NightState`
+  （`Safety=3`、`Trust=100`、`Decide(open)`：放異常 −1 安全；拒正常 −15 信任；`Report` 逐句）
+- `Assets/Resources/night1.json`：6 訪客（4 正常 + B02 講錯名 + B01 講錯單位）、4 條守則、9 行住客
+- App：`StartNight()`／`RefreshNight()`／`OpenPanel(0|1)`／`ShowReport()`／`BackToTitle()`；
+  工具列：登記簿／守則可開（面板，撳任意位收）、手電筒／對講機灰掉（第 2／3 晚先有）
+- 驗證：`NightCheck.Run` → `NIGHTCHECK=OK`（correct (3,100) / allOpen (1,100) / allDeny (3,40)）
+  截圖 `/tmp/tonglau_n1.png`、`_panel_book.png`、`_panel_rules.png`、`_report.png`
+
 ## 下一步（MVP：第 1–3 晚）
-1. `Assets/Core` 資料模型：Resident / Anomaly / NightScript / RuleSet / NightState（安全度 3、信任 100）
-2. 第 1 晚劇本 6 個訪客、2 個異常；開閘／唔開 → 夜晚結算（報紙）
+1. ~~Core 資料模型~~ ✅ 2. ~~第 1 晚劇本＋夜更報告~~ ✅
 3. 登記簿、守則兩個面板；第 2 晚手電筒；第 3 晚對講機
 4. 美術：背景（閘口／看更枱／樓梯 × 晴／雨／燈閃）、18 住客立繪（AI 生成，見 skill `references/local-image-gen.md`）
 5. 音效：門鐘、鐵閘、對講機雜音、雨聲、貓叫
