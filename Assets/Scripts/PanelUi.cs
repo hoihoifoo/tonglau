@@ -100,7 +100,7 @@ public static class PanelUi
         {
             // 印章：放大、向左收入啲、位置低啲
             float sw = W(stamp, 50) + 70f;
-            var st = UIKit.Rect(c, w - sw - 54, y + 112, sw, 112, new Color(0, 0, 0, 0), "Stamp").rectTransform;
+            var st = UIKit.Rect(c, w - sw - 54, y + 130, sw, 112, new Color(0, 0, 0, 0), "Stamp").rectTransform;
             var frame = UIKit.Rect(st, 0, 0, sw, 112, new Color(Red.r, Red.g, Red.b, 0.12f), "StampFrame");
             frame.sprite = StyleKit.Round(10); frame.type = Image.Type.Sliced;
             L(st, 0, 0, sw, 112, stamp, 50, Red, Serif, TextAnchor.MiddleCenter, true);
@@ -232,7 +232,7 @@ public static class PanelUi
         var evs = ns.Events;
         float logTop = y + 24f;
 
-        Box(c, dotX, logTop, 2, evs.Count * 150f, new Color(0.353f, 0.275f, 0.176f, 0.25f), 0, "Timeline");
+        Box(c, dotX, logTop, 2, evs.Count * 200f, new Color(0.353f, 0.275f, 0.176f, 0.25f), 0, "Timeline");
         int tlIdx = c.childCount - 1;
 
         for (int i = 0; i < evs.Count; i++)
@@ -242,34 +242,34 @@ public static class PanelUi
             string badge = e.type == "ok" ? "平安返屋" : e.type == "block" ? "擋得啱" : e.type == "wrong-in" ? "放錯" : "拒錯";
             Color textCol = e.type == "wrong-in" ? new Color(0.361f, 0.102f, 0.078f) : Ink;
 
-            L(c, timeX, y + 8, 190, 52, e.time, 32, Ink2, null, TextAnchor.MiddleLeft, true);
+            L(c, timeX, y + 8, 200, 64, e.time, 42, Ink2, null, TextAnchor.MiddleLeft, true);
 
-            var dot = Box(c, dotX - 16, y + 18, 32, 32, col, 0, "Dot");
+            var dot = Box(c, dotX - 20, y + 22, 40, 40, col, 0, "Dot");
             dot.sprite = UIKit.Circle();
 
-            float bw = W(badge, 28) + 28f;
-            Box(c, txtX, y + 6, bw, 52, col, 8, "Badge");
-            L(c, txtX, y + 6, bw, 52, badge, 28, new Color(0.97f, 0.97f, 0.95f), null, TextAnchor.MiddleCenter, true);
+            float bw = W(badge, 36) + 36f;
+            Box(c, txtX, y + 6, bw, 68, col, 8, "Badge");
+            L(c, txtX, y + 6, bw, 68, badge, 36, new Color(0.97f, 0.97f, 0.95f), null, TextAnchor.MiddleCenter, true);
 
-            float wx = txtX + bw + 16f;
-            L(c, wx, y + 4, rightEdge - wx, 56, e.who, 36, textCol, null, TextAnchor.MiddleLeft, true);
-            float ry = y + 76f;
+            float wx = txtX + bw + 20f;
+            L(c, wx, y + 8, rightEdge - wx, 64, e.who, 46, textCol, null, TextAnchor.MiddleLeft, true);
+            float ry = y + 94f;
 
-            int tln = Lines(e.text, maxW, 32);
-            var tt = L(c, txtX, ry, maxW, 48f * tln, e.text, 32, Ink);
+            int tln = Lines(e.text, maxW, 42);
+            var tt = L(c, txtX, ry, maxW, 62f * tln, e.text, 42, Ink);
             tt.horizontalOverflow = HorizontalWrapMode.Wrap;
             tt.lineSpacing = 1.22f;
-            ry += 50f * tln;
+            ry += 64f * tln;
 
             if (!string.IsNullOrEmpty(e.why))
             {
-                int ln = Lines(e.why, maxW, 30);
-                var whyT = L(c, txtX, ry, maxW, 44f * ln, e.why, 30, Ink2);
+                int ln = Lines(e.why, maxW, 40);
+                var whyT = L(c, txtX, ry, maxW, 58f * ln, e.why, 40, Ink2);
                 whyT.horizontalOverflow = HorizontalWrapMode.Wrap;
                 whyT.lineSpacing = 1.22f;
-                ry += 48f * ln;
+                ry += 58f * ln;
             }
-            y = ry + 46f;
+            y = ry + 58f;
         }
 
         var tl = c.GetChild(tlIdx);
