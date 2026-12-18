@@ -12,8 +12,8 @@ public static class ProjectSetup
     public static void Setup()
     {
         PlayerSettings.companyName = "HoiHoi";
-        PlayerSettings.productName = "TongLauKeeper";
-        PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.productName = "唐樓管理員";
+        PlayerSettings.bundleVersion = System.Environment.GetEnvironmentVariable("TL_VERSION") ?? "0.19.0";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, "com.hoihoi.tonglau");
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.hoihoi.tonglau");
 

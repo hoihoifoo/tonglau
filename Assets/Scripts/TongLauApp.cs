@@ -267,7 +267,7 @@ public class TongLauApp : MonoBehaviour
         bl.font = PanelUi.Serif; bl.fontStyle = FontStyle.Bold;
         UIKit.Label(btn.transform, 0, 136, 940, 50, "開始第 1 晚夜更", 34, new Color(0.953f, 0.914f, 0.800f, 0.78f), TextAnchor.MiddleCenter);
 
-        UIKit.Label(_titleScreen, 0, by + 250, DesignW, 50, "v0.16 · 測試版", 28, new Color(0.94f, 0.90f, 0.80f, 0.55f));
+        UIKit.Label(_titleScreen, 0, by + 250, DesignW, 50, "v" + Application.version + " · 測試版", 28, new Color(0.94f, 0.90f, 0.80f, 0.55f));
     }
 
     // ---------- 夜更畫面 ----------
