@@ -101,7 +101,10 @@
       "okText": "",
       "wrongText": "",
       "open": true,
-      "progress": 0.05
+      "progress": 0.05,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     },
     {
       "hour": "11:45pm",
@@ -113,7 +116,10 @@
       "okText": "",
       "wrongText": "",
       "open": true,
-      "progress": 0.12
+      "progress": 0.12,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     },
     {
       "hour": "12:15am",
@@ -125,7 +131,10 @@
       "okText": "",
       "wrongText": "",
       "open": true,
-      "progress": 0.22
+      "progress": 0.22,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     },
     {
       "hour": "12:50am",
@@ -137,7 +146,10 @@
       "okText": "",
       "wrongText": "買完餸返到嚟，看更唔肯開門。",
       "open": true,
-      "progress": 0.32
+      "progress": 0.32,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     },
     {
       "hour": "1:40am",
@@ -149,7 +161,10 @@
       "okText": "",
       "wrongText": "",
       "open": false,
-      "progress": 0.55
+      "progress": 0.55,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     },
     {
       "hour": "2:30am",
@@ -161,8 +176,12 @@
       "okText": "",
       "wrongText": "",
       "open": false,
-      "progress": 0.65
+      "progress": 0.65,
+      "shadow": true,
+      "wet": false,
+      "intercom": ""
     }
   ],
-  "nextRuleNight": 2
+  "nextRuleNight": 2,
+  "ruleNewFrom": 0
 }

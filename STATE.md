@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（**v0.17.0**：開始畫面＝招聘街招；第 1 晚可玩；三個面板跟 mockup（含可捲動＋✕）)
+- 未上線（**v0.18.0**：第 1–3 晚都可玩；落雨 overlay、手電筒（5 次）、對講機（3 次）、夜更報告→下一晚）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -89,3 +89,14 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 捲動：`TongLauApp` 自製拖捲（`_vp`／`_scrollContent`／`SetScroll`），✕ 用兩條斜線畫（唔靠字型）
 - 字型：`tools/gen_font_subset.py` 出三個檔 — `cjk_round.ttf`（圓體）、`serif_bold.otf`（明體標題）、`kai.ttf`（楷體守則）
 - mockup 來源：用戶 zip `唐樓管理員_UI執靚`（panels.css/js、title.html/css、title_bg.png）
+
+
+## 第 2–3 晚（v0.18）
+- `Assets/Resources/night2.json`：8 訪客、3 異常（C03 落雨乾爽、C01 冇影、另 4 正常）、6 條守則、`isRaining=true`、`ruleNewFrom=5`
+- `Assets/Resources/night3.json`：9 訪客、4 異常（B04 冇口頭禪、D03 兩個梁太、D01 3:33am、C04 瞳孔直線）、8 條守則、`ruleNewFrom=7`
+- `NightState`：`TorchUses=5`／`IntercomUses=3`、`TorchUnlocked`(night≥2)、`IntercomUnlocked`(night≥3)
+- `VisitorRow` 加 `shadow`／`wet`／`intercom`（全部 JSON 要寫齊，否則 bool 預設 false）
+- App：`StartNight(n)`、報告「下一晚」→ 下一晚檔（冇檔就 toast）、工具灰掉條件＝未解鎖或冇次數
+- 手電筒／對講機面板用 `PanelUi.BuildSimple(...)`（紙張＋✕＋可捲）
+- 落雨：`_rainRoot`（場景內、鐵閘之上）110 條斜雨線＋tint，`isRaining` 控制
+- `NightCheck` 加驗 night2/3 全對 → (3,100)，並出 `_n2` / `_torch` / `_intercom` 截圖

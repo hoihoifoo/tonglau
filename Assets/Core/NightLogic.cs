@@ -29,6 +29,9 @@ namespace TongLau.Core
         public string wrongText;   // 拒錯時住客投訴句（可空）
         public bool open;
         public float progress;
+        public bool shadow;        // 手電筒：地下有冇影
+        public bool wet;           // 落雨夜：身上濕唔濕
+        public string intercom;    // 對講機上樓問到嘅嘢（可空）
     }
 
     [Serializable]
@@ -37,6 +40,7 @@ namespace TongLau.Core
         public int night;
         public bool isRaining;
         public int nextRuleNight;
+        public int ruleNewFrom;    // 由第幾條開始係「今晚新增」（0 = 冇）
         public string[] rules;
         public ResidentRow[] residents;
         public VisitorRow[] visitors;
@@ -63,12 +67,19 @@ namespace TongLau.Core
         public int Safety = SafetyMax;
         public int Trust = TrustStart;
         public int TrustBefore = TrustStart;
+        public int TorchUses = 5;
+        public int IntercomUses = 3;
+        public int TorchMax = 5;
+        public int IntercomMax = 3;
         public readonly List<ReportEvent> Events = new List<ReportEvent>();
 
         public NightState(NightData data) { Data = data; }
 
         public bool Done => Data == null || Index >= Data.visitors.Length;
         public VisitorRow Current => Done ? null : Data.visitors[Index];
+
+        public bool TorchUnlocked => Data != null && Data.night >= 2;
+        public bool IntercomUnlocked => Data != null && Data.night >= 3;
 
         public int CorrectCount
         {

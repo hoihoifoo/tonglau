@@ -400,6 +400,22 @@ public static class PanelUi
         return total + 70f;
     }
 
+    /// <summary>簡單紙條（手電筒／對講機結果）。</summary>
+    public static float BuildSimple(Transform parent, string kicker, string title, string stamp, string[] lines)
+    {
+        const float w = 968f;
+        var c = UIKit.Place(parent, 56, 0, w, 10f, "SimpleInner");
+        float y = Header(c, w, kicker, title, "", stamp, 0f);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            float th = RichParagraph(c, 60, y, w - 130, lines[i], 40, Ink, Red, Sans);
+            y += Mathf.Max(th, 60f) + 24f;
+        }
+        float total = y + 20f;
+        PaperBehind(parent, c, total);
+        return total + 70f;
+    }
+
     /// <summary>看更守則（跟 mockup：圈號、楷體手寫感、紅字重點＋底線、虛線分隔、簽名、下一晚預告）。</summary>
     public static float BuildRules(Transform parent, NightData data)
     {
@@ -420,7 +436,14 @@ public static class PanelUi
             L(num, 0, 0, 78, 78, (i + 1).ToString(), 42, Red, Serif, TextAnchor.MiddleCenter, true);
             num.localEulerAngles = new Vector3(0f, 0f, 6f);
 
-            float th = RichParagraph(c, textX, y + 2, rightEdge - textX, rules[i], 40, inkBlue, Red, Kai);
+            bool isNew = data.night > 1 && data.ruleNewFrom > 0 && (i + 1) >= data.ruleNewFrom;
+            float avail = rightEdge - textX - (isNew ? 176f : 0f);
+            float th = RichParagraph(c, textX, y + 2, avail, rules[i], 40, inkBlue, Red, Kai);
+            if (isNew)
+            {
+                Box(c, rightEdge - 150, y + 10, 150, 46, Red, 8, "NewTag");
+                L(c, rightEdge - 150, y + 10, 150, 46, "今晚新增", 26, new Color(0.97f, 0.95f, 0.9f), null, TextAnchor.MiddleCenter, true);
+            }
             y += Mathf.Max(th, 104f) + 22f;
 
             if (i < rules.Length - 1)

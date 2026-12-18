@@ -37,6 +37,7 @@ public class TongLauApp : MonoBehaviour
     RectTransform _panelOverlay, _reportOverlay, _reportBack, _reportNext;
     RectTransform _panelVp, _panelContent, _panelX, _reportVp, _reportContent, _reportX;
     RectTransform _vp, _scrollContent;
+    RectTransform _rainRoot;
     float _contentH, _scrollY, _viewH, _pressScroll;
     Vector2 _pressLocal;
     bool _press;
@@ -306,6 +307,20 @@ public class TongLauApp : MonoBehaviour
         }
         else gate.color = new Color(1f, 1f, 1f, 0f);
 
+        // 3.5) 落雨 overlay（第 2 晚先開）
+        _rainRoot = UIKit.Place(_scene, 0, 0, DesignW, _sceneH, "Rain");
+        UIKit.Rect(_rainRoot, 0, 0, DesignW, _sceneH, new Color(0.05f, 0.08f, 0.12f, 0.22f), "RainTint");
+        var rng = new System.Random(7);
+        for (int i = 0; i < 110; i++)
+        {
+            float rx = (float)rng.NextDouble() * DesignW;
+            float ry = (float)rng.NextDouble() * _sceneH;
+            float len = 60f + (float)rng.NextDouble() * 110f;
+            var drop = UIKit.Rect(_rainRoot, rx, ry, 3f, len, new Color(0.78f, 0.85f, 0.92f, 0.18f), "Drop");
+            drop.rectTransform.localEulerAngles = new Vector3(0f, 0f, -12f);
+        }
+        _rainRoot.gameObject.SetActive(false);
+
         // 4) 木枱面（新圖：枱＋暖水壺＋電話＋簿夾一齊；白底已轉透明）
         var cSpr = LoadSprite("theme/counter");
         float cH = DesignW * (cSpr != null ? cSpr.rect.height / cSpr.rect.width : 0.4234f);
@@ -469,15 +484,19 @@ public class TongLauApp : MonoBehaviour
     }
 
     // ---------- Core 接駁 ----------
-    void StartNight()
+    int _nightNum = 1;
+
+    void StartNight(int n)
     {
-        var ta = Resources.Load<TextAsset>("night1");
-        if (ta == null) { Toast("搵唔到 night1.json"); return; }
+        _nightNum = n;
+        var ta = Resources.Load<TextAsset>("night" + n);
+        if (ta == null) { Toast("仲未有第 " + n + " 晚"); return; }
         var data = JsonUtility.FromJson<NightData>(ta.text);
         _ns = new NightState(data);
         _panelOpen = false;
         if (_panelOverlay != null) _panelOverlay.gameObject.SetActive(false);
         if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
+        if (_rainRoot != null) _rainRoot.gameObject.SetActive(data.isRaining);
         RefreshNight();
     }
 
@@ -489,9 +508,13 @@ public class TongLauApp : MonoBehaviour
         for (int i = 0; i < _shields.Count; i++)
             _shields[i].color = i < _ns.Safety ? new Color(0.72f, 0.14f, 0.12f) : new Color(0.24f, 0.23f, 0.24f);
 
-        // 工具解鎖：登記簿、守則 第 1 晚；手電筒 第 2 晚；對講機 第 3 晚
+        // 工具解鎖：登記簿、守則 第 1 晚；手電筒 第 2 晚；對講機 第 3 晚；用完就灰
         for (int i = 0; i < _toolTiles.Count; i++)
-            _toolTiles[i].color = i < 2 ? Color.white : new Color(1f, 1f, 1f, 0.25f);
+        {
+            bool ok = i < 2 || (i == 2 && _ns.TorchUnlocked && _ns.TorchUses > 0)
+                             || (i == 3 && _ns.IntercomUnlocked && _ns.IntercomUses > 0);
+            _toolTiles[i].color = ok ? Color.white : new Color(1f, 1f, 1f, 0.25f);
+        }
 
         var v = _ns.Current;
         if (v == null)
@@ -519,6 +542,53 @@ public class TongLauApp : MonoBehaviour
         _panelContent.sizeDelta = new Vector2(DesignW, h);
         BeginScroll(_panelVp, _panelContent, h);
         _panelOverlay.gameObject.SetActive(true);
+    }
+
+    void OpenTorch()
+    {
+        if (!_ns.TorchUnlocked) { Toast("手電筒：第 2 晚先有"); return; }
+        if (_ns.TorchUses <= 0) { Toast("手電筒冇電喇"); return; }
+        var v = _ns.Current;
+        if (v == null) return;
+        _ns.TorchUses--;
+
+        var lines = new List<string>();
+        lines.Add(v.shadow ? "地下有佢個影，會跟住佢郁。" : "**地下冇影**——佢唔係人。");
+        if (_ns.Data.isRaining)
+            lines.Add(v.wet ? "佢件衫淋到濕晒。" : "雨咁大，佢**身上一滴水都冇**。");
+        lines.Add("仲可以用 " + _ns.TorchUses + " 次。");
+
+        _panelOpen = true;
+        ClearChildren(_panelContent);
+        float h = PanelUi.BuildSimple(_panelContent, "第 " + _ns.Data.night + " 晚 · 手電筒",
+            "照一照", "手電筒", lines.ToArray());
+        _panelContent.sizeDelta = new Vector2(DesignW, h);
+        BeginScroll(_panelVp, _panelContent, h);
+        _panelOverlay.gameObject.SetActive(true);
+        RefreshNight();
+    }
+
+    void OpenIntercom()
+    {
+        if (!_ns.IntercomUnlocked) { Toast("對講機：第 3 晚先有"); return; }
+        if (_ns.IntercomUses <= 0) { Toast("對講機冇反應"); return; }
+        var v = _ns.Current;
+        if (v == null) return;
+        _ns.IntercomUses--;
+
+        var lines = new List<string>();
+        lines.Add(string.IsNullOrEmpty(v.intercom) ? "打上 " + v.unit + "……冇人接聽。" : "打上 " + v.unit + "……");
+        if (!string.IsNullOrEmpty(v.intercom)) lines.Add(v.intercom);
+        lines.Add("仲可以用 " + _ns.IntercomUses + " 次。");
+
+        _panelOpen = true;
+        ClearChildren(_panelContent);
+        float h = PanelUi.BuildSimple(_panelContent, "第 " + _ns.Data.night + " 晚 · 對講機",
+            "打上樓", "對講機", lines.ToArray());
+        _panelContent.sizeDelta = new Vector2(DesignW, h);
+        BeginScroll(_panelVp, _panelContent, h);
+        _panelOverlay.gameObject.SetActive(true);
+        RefreshNight();
     }
 
     void ShowReport()
@@ -550,7 +620,7 @@ public class TongLauApp : MonoBehaviour
     {
         _titleScreen.gameObject.SetActive(false);
         _nightScreen.gameObject.SetActive(true);
-        StartNight();
+        StartNight(1);
     }
 
     // ---------- 輸入：用 RectTransformUtility hit-test（Overlay canvas 用 camera=null） ----------
@@ -569,7 +639,15 @@ public class TongLauApp : MonoBehaviour
                 if (repOpen)
                 {
                     if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null)) { ClosePanels(); BackToTitle(); return; }
-                    if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null)) { Toast("第 2 晚「落雨夜」快將開放"); return; }
+                    if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null))
+                    {
+                        int next = _nightNum + 1;
+                        if (_ns.Safety <= 0) { Toast("失守咗，冇得返工喇"); return; }
+                        if (Resources.Load<TextAsset>("night" + next) == null) { Toast("第 " + next + " 晚快將開放"); return; }
+                        ClosePanels();
+                        StartNight(next);
+                        return;
+                    }
                 }
                 _press = true;
                 _pressScroll = _scrollY;
@@ -602,7 +680,8 @@ public class TongLauApp : MonoBehaviour
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(_toolRects[i], p, null)) continue;
             if (i < 2) OpenPanel(i);
-            else Toast(i == 2 ? "手電筒：第 2 晚先有" : "對講機：第 3 晚先有");
+            else if (i == 2) OpenTorch();
+            else OpenIntercom();
             return;
         }
 

@@ -35,6 +35,19 @@ public static class NightCheck
         while (!allDeny.Done) allDeny.Decide(false);
         bool denyOk = allDeny.Trust == 40 && allDeny.Safety == 3;
 
+        // 第 2、3 晚：全部答對應該安全 3、信任 100
+        bool n23 = true;
+        for (int nn = 2; nn <= 3; nn++)
+        {
+            var ta2 = Resources.Load<TextAsset>("night" + nn);
+            if (ta2 == null) { n23 = false; continue; }
+            var d2 = JsonUtility.FromJson<NightData>(ta2.text);
+            var st2 = new NightState(d2);
+            while (!st2.Done) st2.Decide(st2.Current.open);
+            Debug.Log($"NIGHTCHECK night{nn} visitors={d2.visitors.Length} rules={d2.rules.Length} safety={st2.Safety} trust={st2.Trust} events={st2.Events.Count}");
+            if (st2.Safety != 3 || st2.Trust != 100) n23 = false;
+        }
+
         Debug.Log($"NIGHTCHECK visitors={data.visitors.Length} rules={data.rules.Length} correct={correctOk} allOpen=({allOpen.Safety},{allOpen.Trust}) allDeny=({allDeny.Safety},{allDeny.Trust})");
 
         // ---- 2) App 接駁 + 截圖 ----
@@ -58,7 +71,19 @@ public static class NightCheck
         typeof(TongLauApp).GetMethod("RefreshNight", F).Invoke(app, null);
         Shoot("/tmp/tonglau_report" + suf + ".png");
 
-        Debug.Log("NIGHTCHECK=" + (ok && correctOk && openOk && denyOk ? "OK" : "FAIL"));
+        // 第 2 晚（落雨）＋手電筒；第 3 晚＋對講機
+        typeof(TongLauApp).GetMethod("StartNight", F).Invoke(app, new object[] { 2 });
+        Shoot("/tmp/tonglau_n2" + suf + ".png");
+        typeof(TongLauApp).GetMethod("OpenTorch", F).Invoke(app, null);
+        Shoot("/tmp/tonglau_torch" + suf + ".png");
+        typeof(TongLauApp).GetMethod("ClosePanels", F).Invoke(app, null);
+        typeof(TongLauApp).GetMethod("StartNight", F).Invoke(app, new object[] { 3 });
+        var rr = (RectTransform)typeof(TongLauApp).GetField("_rainRoot", F).GetValue(app);
+        Debug.Log("NIGHTCHECK rain3=" + (rr != null && rr.gameObject.activeSelf));
+        typeof(TongLauApp).GetMethod("OpenIntercom", F).Invoke(app, null);
+        Shoot("/tmp/tonglau_intercom" + suf + ".png");
+
+        Debug.Log("NIGHTCHECK=" + (ok && correctOk && openOk && denyOk && n23 ? "OK" : "FAIL"));
     }
 
     static void Shoot(string path)
