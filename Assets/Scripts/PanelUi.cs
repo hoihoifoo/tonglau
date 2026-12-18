@@ -169,13 +169,13 @@ public static class PanelUi
 
                     L(c, textX, ry, 380, 70, r.name, 50, Ink, Serif, TextAnchor.MiddleLeft, true);
                     float nameW = W(r.name, 50) + 16f;
-                    L(c, textX + nameW, ry + 16, 420, 54, r.job, 34, Ink2);
+                    L(c, textX + nameW, ry + 18, 460, 66, r.job, 44, Ink2);
 
                     string back = "返 " + r.returnTime;
                     float pw = W(back, 32) + 38f;
                     Box(c, rightEdge - pw, ry + 10, pw, 54, Pill, 27, "Pill");
                     L(c, rightEdge - pw, ry + 10, pw, 54, back, 32, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
-                    ry += 92f;
+                    ry += 104f;
 
                     var chips = r.traits.Split('、');
                     float cx = textX, cy = ry;
@@ -183,22 +183,22 @@ public static class PanelUi
                     {
                         string t = chips[k].Trim();
                         if (t.Length == 0) continue;
-                        float cw = W(t, 34) + 36f;
-                        if (cx + cw > rightEdge) { cx = textX; cy += 80f; }
-                        Box(c, cx, cy, cw, 62, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
-                        var ce = UIKit.Rect(c, cx, cy, cw, 62, new Color(0, 0, 0, 0), "ChipEdge");
+                        float cw = W(t, 44) + 44f;
+                        if (cx + cw > rightEdge) { cx = textX; cy += 98f; }
+                        Box(c, cx, cy, cw, 78, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
+                        var ce = UIKit.Rect(c, cx, cy, cw, 78, new Color(0, 0, 0, 0), "ChipEdge");
                         ce.sprite = StyleKit.Round(8); ce.type = Image.Type.Sliced;
                         ce.color = new Color(0.275f, 0.196f, 0.118f, 0.35f);
-                        Box(c, cx + 2, cy + 2, cw - 4, 58, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
-                        L(c, cx, cy, cw, 62, t, 34, Ink, null, TextAnchor.MiddleCenter);
-                        cx += cw + 16f;
+                        Box(c, cx + 2, cy + 2, cw - 4, 74, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
+                        L(c, cx, cy, cw, 78, t, 44, Ink, null, TextAnchor.MiddleCenter);
+                        cx += cw + 18f;
                     }
-                    ry = cy + 92f;
+                    ry = cy + 106f;
 
                     if (!string.IsNullOrEmpty(r.note))
                     {
-                        L(c, textX, ry, maxW, 58, "備註　" + r.note, 34, Ink2);
-                        ry += 74f;
+                        L(c, textX, ry, maxW, 68, "備註　" + r.note, 44, Ink2);
+                        ry += 92f;
                     }
                     ry += 26f;
                 }
