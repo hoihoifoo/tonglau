@@ -185,3 +185,5 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 之前只預載＋等解碼，但 iOS/Chrome 嘅 AudioContext 要喺手勢入面 resume（異步），第一次 Play 會被吞
 - 三招：① `Audio/unlock.mp3`（0.15s 靜音）喺標題撳掣時同步播，解鎖 WebAudio；② 忠伯第一句延遲 0.3s 播（`PlayAfter`），避開 resume 未完成；③ `PlayWhenReady` 播完 0.35s 檢查 `_voice.isPlaying`，冇聲就重播，最多 3 次（token 防串聲）
 - 註：headless Chrome/browser-harness 撳唔到 Unity canvas（click / CDP mouse 都唔觸發），所以呢部分只能靠 iPhone 實測
+
+- ✅ 2026-12-19 用戶 iPhone 實測：v0.21.5 三句忠伯都聽到（unlock clip + 0.3s 延遲 + isPlaying 重試係有效組合）
