@@ -813,7 +813,15 @@ public class TongLauApp : MonoBehaviour
                     _introTaps = 0;
                     for (int i = 0; i < _introLines.Count; i++) _introLines[i].gameObject.SetActive(i == 0);
                     _introOverlay.gameObject.SetActive(true);
-                    PlayVoice("intro_1");
+                    _voice.Stop();
+                    var unlock = Resources.Load<AudioClip>("Audio/unlock");
+                    if (unlock != null && _voice != null)
+                    {
+                        _voice.clip = unlock;
+                        _voice.Play();           // 同步解鎖 WebAudio（iOS/Chrome 手勢限制）
+                    }
+                    // 手勢入面 resume() 係 async：遲 0.3 秒先播，唔好同 resume 搶
+                    StartCoroutine(PlayAfter(0.3f, "intro_1"));
                 }
                 else ShowNight();
             }
@@ -867,15 +875,9 @@ public class TongLauApp : MonoBehaviour
         _voice.Stop();
         _voiceToken++;
         if (c == null) { _voice.clip = null; return; }
-        if (c.loadState == AudioDataLoadState.Loaded)
-        {
-            _voice.clip = c;
-            _voice.Play();
-        }
-        else
-        {
-            StartCoroutine(PlayWhenReady(c, _voiceToken));
-        }
+        _voice.clip = c;
+        _voice.Play();                       // 立即播（喺用戶手勢之內，iOS 先會出聲）
+        StartCoroutine(PlayWhenReady(c, _voiceToken));   // 未 load 好／被靜音都會補播
     }
 
     System.Collections.IEnumerator PlayWhenReady(AudioClip c, int token)
@@ -889,6 +891,25 @@ public class TongLauApp : MonoBehaviour
         if (_voice == null || c.loadState != AudioDataLoadState.Loaded) yield break;
         _voice.clip = c;
         _voice.Play();
+        // 再保險：如果 0.35 秒後仲係冇聲（AudioContext 未 resume 完），重試最多 3 次
+        for (int i = 0; i < 3; i++)
+        {
+            yield return new WaitForSecondsRealtime(0.35f);
+            if (token != _voiceToken || _voice == null) yield break;
+            if (_voice.isPlaying) yield break;
+            _voice.clip = c;
+            _voice.Play();
+        }
+    }
+
+    /// <summary>等 AudioContext resume 完（WebGL 第一次手勢係 async）先播。</summary>
+    System.Collections.IEnumerator PlayAfter(float sec, string clip)
+    {
+        _voiceToken++;
+        int token = _voiceToken;
+        yield return new WaitForSecondsRealtime(sec);
+        if (token != _voiceToken) yield break;
+        PlayVoice(clip);
     }
 
     void StopVoice()
