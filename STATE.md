@@ -179,3 +179,9 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 ## 忠伯三句獨立錄音（v0.21.4）
 - 用戶再錄三段：`audio_67039a4629cd`（「你係新嚟嘅看更？」）→ intro_1、`audio_4f79543ba9b4`（「我係忠伯，以前守呢度」）→ intro_2、`audio_c9954c1dbe5c`（「記住，唔好開錯門」）→ intro_3；刪咗 intro_12
 - 開場回復三步：撳一下出一句、播一句；`_introLines` = [l1,l2,l3]
+
+
+## 第一句冇聲（v0.21.5，再修）
+- 之前只預載＋等解碼，但 iOS/Chrome 嘅 AudioContext 要喺手勢入面 resume（異步），第一次 Play 會被吞
+- 三招：① `Audio/unlock.mp3`（0.15s 靜音）喺標題撳掣時同步播，解鎖 WebAudio；② 忠伯第一句延遲 0.3s 播（`PlayAfter`），避開 resume 未完成；③ `PlayWhenReady` 播完 0.35s 檢查 `_voice.isPlaying`，冇聲就重播，最多 3 次（token 防串聲）
+- 註：headless Chrome/browser-harness 撳唔到 Unity canvas（click / CDP mouse 都唔觸發），所以呢部分只能靠 iPhone 實測
