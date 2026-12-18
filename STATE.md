@@ -116,3 +116,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 守則 1 改成「只可以畀住客登記簿上嘅住客入嚟…」（原本寫「今晚訪客通知」但冇呢個紙）
 - 第 1 晚加兩個訪客測守則 3/4：1:15am 4A 周小妹妹、2:10am 3A 何婆婆（依家 8 個訪客、4 個異常）
 - `NightCheck` 期望更新：visitors 8 / events 8 / allOpen safety 0；再加失守／天光截圖
+
+
+## GitHub（v0.19.2）
+- 新 repo（同 cattaro 分開）：`hoihoifoo/tonglau`，main = 原始碼（Library/Builds 已 gitignore）
+- 網頁版：`http://192.168.0.123:8091/`（本機）；GitHub Pages：`https://hoihoifoo.github.io/tonglau/`（gh-pages branch，Build/vX.Y.Z/ 版本化資料夾）
+- 發佈：`tools/publish_github.sh 0.19.2`（注意唔好加 v，script 自己會加；加咗會變 vv0.19.0）
+- build 指令要加 `TL_VERSION=0.19.2`；`ProjectSetup.BuildWebGL()` 會設定 productName「唐樓管理員」＋ bundleVersion（標題同版本字跟住變）
