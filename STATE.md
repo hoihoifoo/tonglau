@@ -129,3 +129,12 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - `tools/gen_font_subset.py` 原本對成個 .cs 檔做 `re.findall(r'"([^"]*[一-鿿][^"]*)"')`，引號／註解會打亂配對，漏字（「離」就係咁唔見，變成「已職」）
 - 已改成**逐行**掃描；改完 835 字（之前 929 有雜字），並有驗證 script：JSON 全部字串＋C# 逐行字串內嘅 CJK 字都要喺 `/tmp/tl_chars.txt` 內
 - 見到 UI 有字消失，第一時間查 `Assets/Resources/Fonts/*.ttf|otf` 有冇該字（fontTools cmap）
+
+
+## 訪客立繪（v0.20.0）
+- 素材：用戶 zip `唐樓管理員_訪客立繪`（12 張 906×1735 RGBA，透明底）→ `Assets/Resources/visitors/`
+  檔名：chen_tai, li_bai, huang_shinai, aken, liang_tai, lin_xiaojie, chen_sheng, zheng_xiaojie, feng_sheng, he_popo, zhou_xiaomei, zhongbo
+- `VisitorRow.art`（Core）＋三晚 JSON 每個訪客都有；名字對應：陳美玲→chen_tai
+- `TongLauApp._visImg`（鐵閘後面 Image，preserveAspect，`vh=1015*vk`、`vw=vh*906/1735`、top 222*vk、置中），顏色乘 0.74/0.78/0.84 融入夜景；Done 時 enabled=false
+- 開場：`BuildIntro()`（`_introOverlay`）— 忠伯立繪＋3 句楷體對白＋「撳一下 · 開始第 1 晚」；撳「應徵上班」→ 出 intro，一撳 → `ShowNight()`
+- 打包後 size 34057266（比之前大 3.4MB）
