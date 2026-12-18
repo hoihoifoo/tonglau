@@ -9,10 +9,15 @@ using UnityEngine.UI;
 public static class NightCheck
 {
     static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
-    const int W = 1080, H = 1920;
+    const int W = 1080;
+    static int H = 1920;
 
     public static void Run()
     {
+        int hEnv;
+        if (int.TryParse(System.Environment.GetEnvironmentVariable("TL_H"), out hEnv) && hEnv > 0) H = hEnv;
+        string suf = H == 1920 ? "" : "_tall";
+
         // ---- 1) Core 邏輯 ----
         var ta = Resources.Load<TextAsset>("night1");
         var data = JsonUtility.FromJson<NightData>(ta.text);
@@ -37,21 +42,21 @@ public static class NightCheck
         var app = appGo.AddComponent<TongLauApp>();
         typeof(TongLauApp).GetMethod("Start", F).Invoke(app, null);
         typeof(TongLauApp).GetMethod("ShowNight", F).Invoke(app, null);
-        Shoot("/tmp/tonglau_n1.png");
+        Shoot("/tmp/tonglau_n1" + suf + ".png");
         Debug.Log("N1 dialogue=" + ((Text)typeof(TongLauApp).GetField("_dialogue", F).GetValue(app)).text
                   + " clock=" + ((Text)typeof(TongLauApp).GetField("_clockLabel", F).GetValue(app)).text);
 
         typeof(TongLauApp).GetMethod("OpenPanel", F).Invoke(app, new object[] { 0 });
         Canvas.ForceUpdateCanvases();
-        Shoot("/tmp/tonglau_panel_book.png");
+        Shoot("/tmp/tonglau_panel_book" + suf + ".png");
         typeof(TongLauApp).GetMethod("OpenPanel", F).Invoke(app, new object[] { 1 });
-        Shoot("/tmp/tonglau_panel_rules.png");
+        Shoot("/tmp/tonglau_panel_rules" + suf + ".png");
 
         var nsField = typeof(TongLauApp).GetField("_ns", F);
         var ns = (NightState)nsField.GetValue(app);
         while (!ns.Done) ns.Decide(ns.Current.open);
         typeof(TongLauApp).GetMethod("RefreshNight", F).Invoke(app, null);
-        Shoot("/tmp/tonglau_report.png");
+        Shoot("/tmp/tonglau_report" + suf + ".png");
 
         Debug.Log("NIGHTCHECK=" + (ok && correctOk && openOk && denyOk ? "OK" : "FAIL"));
     }

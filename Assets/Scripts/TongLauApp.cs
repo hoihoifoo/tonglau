@@ -304,7 +304,8 @@ public class TongLauApp : MonoBehaviour
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
         rt.sizeDelta = new Vector2(DesignW, DesignH);
-        rt.anchoredPosition = new Vector2(0f, (_H - DesignH) * 0.5f);
+        // 注意：呢個 RectTransform 係 top-left anchor，y 正數係向「上」——要向下移一半所以用負數
+        rt.anchoredPosition = new Vector2(0f, -(_H - DesignH) * 0.5f);
         return rt;
     }
 
