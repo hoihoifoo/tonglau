@@ -32,7 +32,7 @@ def main():
         txt = open(doc, encoding='utf-8').read()
         chars |= set(c for c in txt if '\u4e00' <= c <= '\u9fff')
     chars |= set(chr(c) for c in range(32, 127))
-    chars |= set('（）！？…，。：、＋－「」·')
+    chars |= set('（）！？…，。：、＋－「」·✕')
 
     text_file = '/tmp/tl_chars.txt'
     open(text_file, 'w', encoding='utf-8').write(''.join(sorted(chars)))

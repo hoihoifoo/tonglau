@@ -35,6 +35,11 @@ public class TongLauApp : MonoBehaviour
     readonly List<Image> _toolTiles = new List<Image>();
     readonly List<RectTransform> _toolRects = new List<RectTransform>();
     RectTransform _panelOverlay, _reportOverlay, _reportBack, _reportNext;
+    RectTransform _panelVp, _panelContent, _panelX, _reportVp, _reportContent, _reportX;
+    RectTransform _vp, _scrollContent;
+    float _contentH, _scrollY, _viewH, _pressScroll;
+    Vector2 _pressLocal;
+    bool _press;
     bool _panelOpen;
 
     // 版面（1080 闊；實際高度跟機種，Expand 下 ≥1920）
@@ -273,16 +278,30 @@ public class TongLauApp : MonoBehaviour
         BuildPanels();
     }
 
-    // ---------- 面板（登記簿／守則）同夜更報告（用 PanelUi 砌，跟 mockup） ----------
+    // ---------- 面板（登記簿／守則）同夜更報告：可上下捲動 + 右上角 ✕ ----------
+    RectTransform MakeOverlay(string name, float dim, out RectTransform vp, out RectTransform content, out RectTransform closeX)
+    {
+        var overlay = UIKit.Place(_nightScreen, 0, 0, DesignW, _H, name);
+        UIKit.Rect(overlay, 0, 0, DesignW, _H, new Color(0.03f, 0.04f, 0.035f, dim), "Dim");
+
+        vp = UIKit.Place(overlay, 0, 122, DesignW, _H - 186, "Viewport");
+        vp.gameObject.AddComponent<RectMask2D>();
+        content = UIKit.Place(vp, 0, 0, DesignW, 100f, "ScrollContent");
+
+        var x = UIKit.Rect(overlay, DesignW - 40 - 96, 12, 96, 96, new Color(0.10f, 0.09f, 0.08f, 0.95f), "CloseX");
+        x.sprite = UIKit.Circle();
+        var xl = UIKit.Label(x.transform, 0, 0, 96, 96, "✕", 50, new Color(0.93f, 0.89f, 0.80f));
+        xl.fontStyle = FontStyle.Bold;
+        closeX = x.rectTransform;
+
+        overlay.gameObject.SetActive(false);
+        return overlay;
+    }
+
     void BuildPanels()
     {
-        _panelOverlay = UIKit.Place(_nightScreen, 0, 0, DesignW, _H, "PanelOverlay");
-        UIKit.Rect(_panelOverlay, 0, 0, DesignW, _H, new Color(0.03f, 0.04f, 0.035f, 0.62f), "Dim");
-        _panelOverlay.gameObject.SetActive(false);
-
-        _reportOverlay = UIKit.Place(_nightScreen, 0, 0, DesignW, _H, "ReportOverlay");
-        UIKit.Rect(_reportOverlay, 0, 0, DesignW, _H, new Color(0.03f, 0.04f, 0.035f, 0.68f), "Dim");
-        _reportOverlay.gameObject.SetActive(false);
+        _panelOverlay = MakeOverlay("PanelOverlay", 0.62f, out _panelVp, out _panelContent, out _panelX);
+        _reportOverlay = MakeOverlay("ReportOverlay", 0.72f, out _reportVp, out _reportContent, out _reportX);
     }
 
     void ClearChildren(RectTransform parent)
@@ -290,23 +309,33 @@ public class TongLauApp : MonoBehaviour
         for (int i = parent.childCount - 1; i >= 0; i--)
         {
             var c = parent.GetChild(i);
-            if (c.name == "Dim") continue;
             if (Application.isPlaying) Destroy(c.gameObject); else DestroyImmediate(c.gameObject);
         }
     }
 
-    /// <summary>高度唔係 1920 時，將面板內容垂直置中。</summary>
-    RectTransform ContentLayer(RectTransform overlay)
+    void BeginScroll(RectTransform vp, RectTransform content, float contentH)
     {
-        var go = new GameObject("Content", typeof(RectTransform));
-        var rt = go.GetComponent<RectTransform>();
-        rt.SetParent(overlay, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.sizeDelta = new Vector2(DesignW, DesignH);
-        // 注意：呢個 RectTransform 係 top-left anchor，y 正數係向「上」——要向下移一半所以用負數
-        rt.anchoredPosition = new Vector2(0f, -(_H - DesignH) * 0.5f);
-        return rt;
+        _vp = vp; _scrollContent = content;
+        _contentH = contentH;
+        _viewH = vp.sizeDelta.y;
+        _scrollY = 0f;
+        _press = false;
+        content.anchoredPosition = Vector2.zero;
+    }
+
+    void SetScroll(float v)
+    {
+        float max = Mathf.Max(0f, _contentH - _viewH);
+        _scrollY = Mathf.Clamp(v, 0f, max);
+        if (_scrollContent != null) _scrollContent.anchoredPosition = new Vector2(0f, _scrollY);
+    }
+
+    void ClosePanels()
+    {
+        _panelOpen = false;
+        _press = false;
+        if (_panelOverlay != null) _panelOverlay.gameObject.SetActive(false);
+        if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
     }
 
     // ---------- Core 接駁 ----------
@@ -353,42 +382,24 @@ public class TongLauApp : MonoBehaviour
     void OpenPanel(int which)
     {
         _panelOpen = true;
-        ClearChildren(_panelOverlay);
-        var content = ContentLayer(_panelOverlay);
-        if (which == 0)
-        {
-            PanelUi.BuildRegister(content, _ns.Data, DesignH);
-        }
-        else
-        {
-            // 守則紙（簡單版，之後可再執）
-            var card = UIKit.Rect(content, 56, 240, 968, 1200, PanelUi.Paper1, "RulesPaper");
-            card.sprite = StyleKit.Round(10); card.type = Image.Type.Sliced;
-            var title = UIKit.Label(content, 100, 290, 800, 90, "看更守則", 62, PanelUi.Ink, TextAnchor.MiddleLeft);
-            title.font = PanelUi.Serif; title.fontStyle = FontStyle.Bold;
-            UIKit.Rect(content, 96, 386, 888, 3, new Color(0.275f, 0.176f, 0.098f, 0.55f), "Hr");
-            float y = 420f;
-            var rules = _ns.Data.rules;
-            for (int i = 0; i < rules.Length; i++)
-            {
-                var t = UIKit.Label(content, 100, y, 900, 200, (i + 1) + "．" + rules[i], 38, PanelUi.Ink, TextAnchor.UpperLeft);
-                t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                t.lineSpacing = 1.2f;
-                y += 60f + Mathf.Ceil(rules[i].Length / 22f) * 46f;
-            }
-            UIKit.Label(content, 0, 1330, DesignW, 44, "撳畫面任何位置收埋", 26, PanelUi.Ink3, TextAnchor.MiddleCenter);
-        }
+        ClearChildren(_panelContent);
+        float h = which == 0
+            ? PanelUi.BuildRegister(_panelContent, _ns.Data)
+            : PanelUi.BuildRules(_panelContent, _ns.Data);
+        _panelContent.sizeDelta = new Vector2(DesignW, h);
+        BeginScroll(_panelVp, _panelContent, h);
         _panelOverlay.gameObject.SetActive(true);
     }
 
     void ShowReport()
     {
-        ClearChildren(_reportOverlay);
-        var content = ContentLayer(_reportOverlay);
+        ClearChildren(_reportContent);
         RectTransform back, next;
-        PanelUi.BuildReport(content, _ns, DesignH, out back, out next);
+        float h = PanelUi.BuildReport(_reportContent, _ns, out back, out next);
+        _reportContent.sizeDelta = new Vector2(DesignW, h);
         _reportBack = back;
         _reportNext = next;
+        BeginScroll(_reportVp, _reportContent, h);
         _reportOverlay.gameObject.SetActive(true);
     }
 
@@ -415,38 +426,51 @@ public class TongLauApp : MonoBehaviour
     // ---------- 輸入：用 RectTransformUtility hit-test（Overlay canvas 用 camera=null） ----------
     void Update()
     {
+        bool repOpen = _reportOverlay != null && _reportOverlay.gameObject.activeSelf;
+
+        // 面板／報告開住：✕ 收埋、上下拖捲、報告兩粒掣（每一格都要處理）
+        if (repOpen || _panelOpen)
+        {
+            if (Input.GetMouseButtonDown(0))
+            {
+                var pos = (Vector2)Input.mousePosition;
+                var cx = repOpen ? _reportX : _panelX;
+                if (cx != null && RectTransformUtility.RectangleContainsScreenPoint(cx, pos, null)) { ClosePanels(); return; }
+                if (repOpen)
+                {
+                    if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null)) { ClosePanels(); BackToTitle(); return; }
+                    if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null)) { Toast("第 2 晚「落雨夜」快將開放"); return; }
+                }
+                _press = true;
+                _pressScroll = _scrollY;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_vp, pos, null, out _pressLocal);
+                return;
+            }
+            if (_press && Input.GetMouseButton(0))
+            {
+                Vector2 lp;
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_vp, (Vector2)Input.mousePosition, null, out lp))
+                    SetScroll(_pressScroll + (lp.y - _pressLocal.y));
+                return;
+            }
+            if (Input.GetMouseButtonUp(0)) _press = false;
+            return;
+        }
+
         if (!Input.GetMouseButtonDown(0)) return;
-        var pos = (Vector2)Input.mousePosition;
+        var p = (Vector2)Input.mousePosition;
 
         if (_titleScreen.gameObject.activeSelf)
         {
-            if (_startBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_startBtn, pos, null))
+            if (_startBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_startBtn, p, null))
                 ShowNight();
-            return;
-        }
-
-        // 夜更報告開住：只認「返回標題」掣
-        if (_reportOverlay != null && _reportOverlay.gameObject.activeSelf)
-        {
-            if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null))
-                BackToTitle();
-            else if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null))
-                Toast("第 2 晚「落雨夜」快將開放");
-            return;
-        }
-
-        // 面板（登記簿／守則）開住：撳任意位置收埋
-        if (_panelOpen)
-        {
-            _panelOpen = false;
-            _panelOverlay.gameObject.SetActive(false);
             return;
         }
 
         // 工具列
         for (int i = 0; i < _toolRects.Count; i++)
         {
-            if (!RectTransformUtility.RectangleContainsScreenPoint(_toolRects[i], pos, null)) continue;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(_toolRects[i], p, null)) continue;
             if (i < 2) OpenPanel(i);
             else Toast(i == 2 ? "手電筒：第 2 晚先有" : "對講機：第 3 晚先有");
             return;
@@ -454,12 +478,12 @@ public class TongLauApp : MonoBehaviour
 
         if (_ns == null || _ns.Done) return;
 
-        if (_openBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_openBtn, pos, null))
+        if (_openBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_openBtn, p, null))
         {
             _ns.Decide(true);
             RefreshNight();
         }
-        else if (_denyBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_denyBtn, pos, null))
+        else if (_denyBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_denyBtn, p, null))
         {
             _ns.Decide(false);
             RefreshNight();

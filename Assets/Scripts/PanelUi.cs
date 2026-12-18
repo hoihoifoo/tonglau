@@ -3,8 +3,8 @@ using TongLau.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>面板美術：住客登記簿 / 夜更報告（跟用戶 HTML mockup：紙張、明體標題、印章、徽章）。
-/// 做法：先喺透明容器砌內容（追蹤高度），最後才喺後面補紙張，所以紙張一定夠高、字唔會出界。</summary>
+/// <summary>面板美術：住客登記簿 / 夜更報告（跟用戶 HTML mockup）。
+/// 座標：parent 係可捲動內容容器（1080 闊）；紙張由 y=0 開始，高度由內容決定並 return 出去。</summary>
 public static class PanelUi
 {
     public static readonly Color Paper1 = new Color(0.914f, 0.863f, 0.737f);
@@ -76,61 +76,51 @@ public static class PanelUi
         return Mathf.Max(1, Mathf.CeilToInt(W(s, size) / width));
     }
 
-    /// <summary>喺內容容器後面補一張紙（連內框線），高度跟內容；太高就縮細內容。</summary>
-    static void PaperBehind(Transform parent, RectTransform content, float H, float y, float contentH)
+    /// <summary>喺內容後面補一張紙（連內框線）；呼叫前內容已經由 y=0 開始排好。</summary>
+    static void PaperBehind(Transform parent, Transform content, float contentH)
     {
-        float paperH = contentH + 96f;
-        float maxH = H - 50f;
-        if (paperH > maxH)
-        {
-            float k = maxH / paperH;
-            content.localScale = new Vector3(k, k, 1f);
-            paperH = maxH;
-        }
-        paperH = Mathf.Max(paperH, 400f);
-
-        var card = UIKit.Rect(parent, 56, y, 968, paperH, Paper1, "Paper");
+        float paperH = contentH + 70f;
+        var card = UIKit.Rect(parent, 56, 0, 968, paperH, Paper1, "Paper");
         card.sprite = StyleKit.Round(12); card.type = Image.Type.Sliced;
         card.transform.SetSiblingIndex(content.GetSiblingIndex());
 
         var inner = UIKit.Rect(card.transform, 10, 10, 948, paperH - 20, new Color(0.204f, 0.137f, 0.071f, 0.22f), "Inner");
         inner.sprite = StyleKit.Round(10); inner.type = Image.Type.Sliced;
-        var fill = UIKit.Rect(card.transform, 12, 12, 944, paperH - 24, Paper1, "InnerFill");
+        var fill = UIKit.Rect(card.transform, 12, 12, 944, paperH - 24, new Color(0.906f, 0.859f, 0.741f), "InnerFill");
         fill.sprite = StyleKit.Round(10); fill.type = Image.Type.Sliced;
-        fill.color = new Color(0.906f, 0.859f, 0.741f);
     }
 
     static float Header(Transform c, float w, string kicker, string title, string sub, string stamp, float y)
     {
-        L(c, 44, y + 22, w - 220, 44, kicker, 30, Ink3);
-        L(c, 44, y + 62, w - 220, 100, title, 76, Ink, Serif, TextAnchor.MiddleLeft, true);
-        if (!string.IsNullOrEmpty(sub)) L(c, 44, y + 168, w - 60, 48, sub, 32, Ink2);
+        L(c, 44, y + 28, w - 220, 46, kicker, 32, Ink3);
+        L(c, 44, y + 70, w - 220, 110, title, 84, Ink, Serif, TextAnchor.MiddleLeft, true);
+        if (!string.IsNullOrEmpty(sub)) L(c, 44, y + 184, w - 60, 52, sub, 36, Ink2);
 
         if (!string.IsNullOrEmpty(stamp))
         {
-            float sw = W(stamp, 30) + 44f;
-            var st = UIKit.Rect(c, w - sw - 22, y + 26, sw, 64, new Color(0, 0, 0, 0), "Stamp").rectTransform;
-            var frame = UIKit.Rect(st, 0, 0, sw, 64, new Color(Red.r, Red.g, Red.b, 0.14f), "StampFrame");
+            float sw = W(stamp, 32) + 48f;
+            var st = UIKit.Rect(c, w - sw - 22, y + 28, sw, 70, new Color(0, 0, 0, 0), "Stamp").rectTransform;
+            var frame = UIKit.Rect(st, 0, 0, sw, 70, new Color(Red.r, Red.g, Red.b, 0.14f), "StampFrame");
             frame.sprite = StyleKit.Round(8); frame.type = Image.Type.Sliced;
-            L(st, 0, 0, sw, 64, stamp, 30, Red, Serif, TextAnchor.MiddleCenter, true);
+            L(st, 0, 0, sw, 70, stamp, 32, Red, Serif, TextAnchor.MiddleCenter, true);
             st.localEulerAngles = new Vector3(0f, 0f, 8f);
         }
 
-        Box(c, 40, y + 232, w - 80, 4, new Color(0.275f, 0.176f, 0.098f, 0.55f), 0, "Hr1");
-        Box(c, 40, y + 244, w - 80, 2, new Color(0.275f, 0.176f, 0.098f, 0.30f), 0, "Hr2");
-        return y + 272f;
+        Box(c, 40, y + 256, w - 80, 4, new Color(0.275f, 0.176f, 0.098f, 0.55f), 0, "Hr1");
+        Box(c, 40, y + 268, w - 80, 2, new Color(0.275f, 0.176f, 0.098f, 0.30f), 0, "Hr2");
+        return y + 302f;
     }
 
     // ---------- 住客登記簿 ----------
-    public static void BuildRegister(Transform parent, NightData data, float H)
+    public static float BuildRegister(Transform parent, NightData data)
     {
         const float w = 968f;
-        var c = UIKit.Place(parent, 56, 70, w, 1600, "RegContent");
+        var c = UIKit.Place(parent, 56, 0, w, 10f, "RegInner");
 
         float y = Header(c, w, "忠安樓 · 管理處", "住客登記簿", "對清楚衫著、時間同備註先好開閘", "機密", 0f);
 
         float unitX = 40f;
-        float textX = 172f;              // 單位方格右邊 + 26
+        float textX = 178f;
         float rightEdge = 928f;
         float maxW = rightEdge - textX;
 
@@ -149,21 +139,20 @@ public static class PanelUi
             bool empty = list.Count == 1 && (list[0].name == "—" || string.IsNullOrEmpty(list[0].job) || list[0].job == "—");
             float rowTop = y;
 
-            // 單位方格
-            var ubEdge = UIKit.Rect(c, unitX, y, 108, 108, new Color(0.235f, 0.157f, 0.078f, 0.55f), "UnitEdge");
+            var ubEdge = UIKit.Rect(c, unitX, y, 116, 116, new Color(0.235f, 0.157f, 0.078f, 0.55f), "UnitEdge");
             ubEdge.sprite = StyleKit.Round(14); ubEdge.type = Image.Type.Sliced;
-            Box(c, unitX + 2, y + 2, 104, 104, new Color(0.914f, 0.863f, 0.737f, 0.78f), 12, "UnitFill");
-            L(c, unitX, y, 108, 108, unit, 54, Ink, Serif, TextAnchor.MiddleCenter, true);
+            Box(c, unitX + 2, y + 2, 112, 112, new Color(0.914f, 0.863f, 0.737f, 0.78f), 12, "UnitFill");
+            L(c, unitX, y, 116, 116, unit, 60, Ink, Serif, TextAnchor.MiddleCenter, true);
 
             if (empty)
             {
                 var r = list[0];
                 string tag = r.traits == "（空置）" ? "空置" : (r.traits == "（已封）" ? "已封" : r.traits);
-                float tagW = W(tag, 44) + 30f;
-                Box(c, textX, y + 20, tagW, 70, new Color(Red.r, Red.g, Red.b, 0.07f), 8, "TagBg");
-                L(c, textX, y + 20, tagW, 70, tag, 44, Red, Serif, TextAnchor.MiddleCenter, true);
-                L(c, textX + tagW + 22, y + 20, maxW - tagW - 16, 70, r.note, 32, Red);
-                y += 132f;
+                float tagW = W(tag, 46) + 34f;
+                Box(c, textX, y + 22, tagW, 74, new Color(Red.r, Red.g, Red.b, 0.07f), 8, "TagBg");
+                L(c, textX, y + 22, tagW, 74, tag, 46, Red, Serif, TextAnchor.MiddleCenter, true);
+                L(c, textX + tagW + 24, y + 22, maxW - tagW - 16, 74, r.note, 34, Red);
+                y += 148f;
             }
             else
             {
@@ -174,67 +163,65 @@ public static class PanelUi
                     if (ri > 0)
                     {
                         Box(c, textX, ry, maxW, 2, Rule, 0, "DotRule");
-                        ry += 12f;
+                        ry += 22f;
                     }
 
-                    // 名 + 職業
-                    L(c, textX, ry, 360, 58, r.name, 44, Ink, Serif, TextAnchor.MiddleLeft, true);
-                    float nameW = W(r.name, 44) + 14f;
-                    L(c, textX + nameW, ry + 12, 420, 46, r.job, 30, Ink2);
+                    L(c, textX, ry, 380, 64, r.name, 46, Ink, Serif, TextAnchor.MiddleLeft, true);
+                    float nameW = W(r.name, 46) + 14f;
+                    L(c, textX + nameW, ry + 14, 420, 50, r.job, 32, Ink2);
 
-                    // 返屋時間 pill
                     string back = "返 " + r.returnTime;
-                    float pw = W(back, 28) + 34f;
-                    Box(c, rightEdge - pw, ry + 6, pw, 46, Pill, 23, "Pill");
-                    L(c, rightEdge - pw, ry + 6, pw, 46, back, 28, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
-                    ry += 62f;
+                    float pw = W(back, 30) + 36f;
+                    Box(c, rightEdge - pw, ry + 8, pw, 50, Pill, 25, "Pill");
+                    L(c, rightEdge - pw, ry + 8, pw, 50, back, 30, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
+                    ry += 78f;
 
-                    // 特徵 chips
                     var chips = r.traits.Split('、');
                     float cx = textX, cy = ry;
                     for (int k = 0; k < chips.Length; k++)
                     {
                         string t = chips[k].Trim();
                         if (t.Length == 0) continue;
-                        float cw = W(t, 30) + 30f;
-                        if (cx + cw > rightEdge) { cx = textX; cy += 56f; }
-                        Box(c, cx, cy, cw, 50, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
-                        var ce = UIKit.Rect(c, cx, cy, cw, 50, new Color(0, 0, 0, 0), "ChipEdge");
+                        float cw = W(t, 32) + 34f;
+                        if (cx + cw > rightEdge) { cx = textX; cy += 66f; }
+                        Box(c, cx, cy, cw, 56, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
+                        var ce = UIKit.Rect(c, cx, cy, cw, 56, new Color(0, 0, 0, 0), "ChipEdge");
                         ce.sprite = StyleKit.Round(8); ce.type = Image.Type.Sliced;
                         ce.color = new Color(0.275f, 0.196f, 0.118f, 0.35f);
-                        Box(c, cx + 2, cy + 2, cw - 4, 46, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
-                        L(c, cx, cy, cw, 50, t, 30, Ink, null, TextAnchor.MiddleCenter);
-                        cx += cw + 14f;
+                        Box(c, cx + 2, cy + 2, cw - 4, 52, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
+                        L(c, cx, cy, cw, 56, t, 32, Ink, null, TextAnchor.MiddleCenter);
+                        cx += cw + 16f;
                     }
-                    ry = cy + 56f;
+                    ry = cy + 68f;
 
                     if (!string.IsNullOrEmpty(r.note))
                     {
-                        L(c, textX, ry, maxW, 44, "備註　" + r.note, 28, Ink2);
-                        ry += 44f;
+                        L(c, textX, ry, maxW, 50, "備註　" + r.note, 30, Ink2);
+                        ry += 54f;
                     }
-                    ry += 6f;
+                    ry += 12f;
                 }
-                y = ry + 2f;
+                y = ry + 8f;
             }
 
+            y = Mathf.Max(y, rowTop + 136f);
             if (gi < order.Count - 1)
             {
-                y = Mathf.Max(y, rowTop + 124f);
                 Box(c, 44, y + 4, 880, 2, Rule, 0, "UnitRule");
-                y += 22f;
+                y += 26f;
             }
         }
 
-        L(c, 0, y + 12, w, 40, "撳畫面任何位置收埋", 26, Ink3, null, TextAnchor.MiddleCenter);
-        PaperBehind(parent, c, H, 70f, y + 62f);
+        float total = y + 24f;
+        PaperBehind(parent, c, total);
+        return total + 70f;
     }
 
     // ---------- 夜更報告 ----------
-    public static void BuildReport(Transform parent, NightState ns, float H, out RectTransform backRt, out RectTransform nextRt)
+    public static float BuildReport(Transform parent, NightState ns, out RectTransform backRt, out RectTransform nextRt)
     {
         const float w = 968f;
-        var c = UIKit.Place(parent, 56, 60, w, 1700, "RepContent");
+        var c = UIKit.Place(parent, 56, 0, w, 10f, "RepInner");
         string stamp = ns.Safety > 0 ? "已交更" : "失守";
         float y = Header(c, w, "第 " + ns.Data.night + " 晚 · 天光 6:00am", "夜更報告", "", stamp, 0f);
 
@@ -242,10 +229,9 @@ public static class PanelUi
         float maxW = rightEdge - txtX;
 
         var evs = ns.Events;
-        float logTop = y + 22f;
+        float logTop = y + 24f;
 
-        // 時間軸直線（先畫，圓點會蓋住）
-        Box(c, dotX, logTop, 2, evs.Count * 130f, new Color(0.353f, 0.275f, 0.176f, 0.25f), 0, "Timeline");
+        Box(c, dotX, logTop, 2, evs.Count * 150f, new Color(0.353f, 0.275f, 0.176f, 0.25f), 0, "Timeline");
         int tlIdx = c.childCount - 1;
 
         for (int i = 0; i < evs.Count; i++)
@@ -255,94 +241,117 @@ public static class PanelUi
             string badge = e.type == "ok" ? "平安返屋" : e.type == "block" ? "擋得啱" : e.type == "wrong-in" ? "放錯" : "拒錯";
             Color textCol = e.type == "wrong-in" ? new Color(0.361f, 0.102f, 0.078f) : Ink;
 
-            L(c, timeX, y + 6, 190, 48, e.time, 30, Ink2, null, TextAnchor.MiddleLeft, true);
+            L(c, timeX, y + 8, 190, 52, e.time, 32, Ink2, null, TextAnchor.MiddleLeft, true);
 
-            var dot = Box(c, dotX - 15, y + 16, 30, 30, col, 0, "Dot");
+            var dot = Box(c, dotX - 16, y + 18, 32, 32, col, 0, "Dot");
             dot.sprite = UIKit.Circle();
 
-            float bw = W(badge, 26) + 26f;
-            Box(c, txtX, y + 6, bw, 48, col, 8, "Badge");
-            L(c, txtX, y + 6, bw, 48, badge, 26, new Color(0.97f, 0.97f, 0.95f), null, TextAnchor.MiddleCenter, true);
+            float bw = W(badge, 28) + 28f;
+            Box(c, txtX, y + 6, bw, 52, col, 8, "Badge");
+            L(c, txtX, y + 6, bw, 52, badge, 28, new Color(0.97f, 0.97f, 0.95f), null, TextAnchor.MiddleCenter, true);
 
-            float wx = txtX + bw + 14f;
-            L(c, wx, y + 4, rightEdge - wx, 52, e.who, 34, textCol, null, TextAnchor.MiddleLeft, true);
-            float ry = y + 58f;
+            float wx = txtX + bw + 16f;
+            L(c, wx, y + 4, rightEdge - wx, 56, e.who, 36, textCol, null, TextAnchor.MiddleLeft, true);
+            float ry = y + 64f;
 
-            int tln = Lines(e.text, maxW, 30);
-            var tt = L(c, txtX, ry, maxW, 46f * tln, e.text, 30, Ink);
+            int tln = Lines(e.text, maxW, 32);
+            var tt = L(c, txtX, ry, maxW, 48f * tln, e.text, 32, Ink);
             tt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            tt.lineSpacing = 1.12f;
-            ry += 44f * tln;
+            tt.lineSpacing = 1.15f;
+            ry += 46f * tln;
 
             if (!string.IsNullOrEmpty(e.why))
             {
-                int ln = Lines(e.why, maxW, 28);
-                var whyT = L(c, txtX, ry, maxW, 42f * ln, e.why, 28, Ink2);
+                int ln = Lines(e.why, maxW, 30);
+                var whyT = L(c, txtX, ry, maxW, 44f * ln, e.why, 30, Ink2);
                 whyT.horizontalOverflow = HorizontalWrapMode.Wrap;
-                whyT.lineSpacing = 1.12f;
-                ry += 42f * ln;
+                whyT.lineSpacing = 1.15f;
+                ry += 44f * ln;
             }
-            y = ry + 30f;
+            y = ry + 34f;
         }
 
-        // 時間軸長度跟返實際內容
         var tl = c.GetChild(tlIdx);
-        tl.GetComponent<RectTransform>().sizeDelta = new Vector2(2f, Mathf.Max(20f, y - logTop - 36f));
+        tl.GetComponent<RectTransform>().sizeDelta = new Vector2(2f, Mathf.Max(20f, y - logTop - 40f));
 
-        // 分隔線
-        Box(c, 44, y + 6, 880, 4, new Color(0.275f, 0.176f, 0.098f, 0.5f), 0, "SumRule");
-        y += 40f;
+        Box(c, 44, y + 8, 880, 4, new Color(0.275f, 0.176f, 0.098f, 0.5f), 0, "SumRule");
+        y += 46f;
 
-        // 安全度
-        L(c, 44, y, 240, 52, "安全度", 32, Ink2);
+        L(c, 44, y, 240, 56, "安全度", 34, Ink2);
         for (int i = 0; i < NightState.SafetyMax; i++)
         {
-            var d = Box(c, 420 + i * 48, y + 12, 30, 30, i < ns.Safety ? Red : new Color(0, 0, 0, 0), 0, "Heart" + i);
+            var d = Box(c, 400 + i * 54, y + 14, 34, 34, i < ns.Safety ? Red : new Color(0, 0, 0, 0), 0, "Heart" + i);
             d.sprite = UIKit.Circle();
             if (i >= ns.Safety)
             {
-                var ring = UIKit.Rect(d.transform, 0, 0, 30, 30, new Color(0.353f, 0.157f, 0.118f, 0.55f), "Ring");
+                var ring = UIKit.Rect(d.transform, 0, 0, 34, 34, new Color(0.353f, 0.157f, 0.118f, 0.55f), "Ring");
                 ring.sprite = UIKit.Circle();
-                var hole = Box(d.transform, 2, 2, 26, 26, Paper1, 0, "Hole");
+                var hole = Box(d.transform, 2, 2, 30, 30, Paper1, 0, "Hole");
                 hole.sprite = UIKit.Circle();
             }
         }
-        L(c, 700, y, 250, 52, ns.Safety + " / " + NightState.SafetyMax, 32, Ink, null, TextAnchor.MiddleRight, true);
-        y += 68f;
+        L(c, 690, y, 240, 56, ns.Safety + " / " + NightState.SafetyMax, 34, Ink, null, TextAnchor.MiddleRight, true);
+        y += 74f;
 
-        // 住客信任
-        L(c, 44, y, 240, 52, "住客信任", 32, Ink2);
-        Box(c, 360, y + 22, 290, 20, new Color(0.235f, 0.157f, 0.078f, 0.18f), 10, "TrustBg");
-        Box(c, 360, y + 22, Mathf.Max(10f, 290f * ns.Trust / 100f), 20, new Color(0.765f, 0.604f, 0.271f), 10, "TrustFill");
+        L(c, 44, y, 240, 56, "住客信任", 34, Ink2);
+        Box(c, 340, y + 24, 270, 22, new Color(0.235f, 0.157f, 0.078f, 0.18f), 11, "TrustBg");
+        Box(c, 340, y + 24, Mathf.Max(11f, 270f * ns.Trust / 100f), 22, new Color(0.765f, 0.604f, 0.271f), 11, "TrustFill");
         int delta = ns.Trust - ns.TrustBefore;
-        L(c, 640, y, 180, 52, ns.Trust + " / 100", 32, Ink, null, TextAnchor.MiddleRight, true);
+        L(c, 626, y, 190, 56, ns.Trust + " / 100", 34, Ink, null, TextAnchor.MiddleRight, true);
         if (delta != 0)
-            L(c, 824, y, 104, 52, (delta > 0 ? "+" : "") + delta, 28, delta > 0 ? Green : Red, null, TextAnchor.MiddleRight, true);
-        y += 72f;
+            L(c, 824, y, 104, 56, (delta > 0 ? "+" : "") + delta, 30, delta > 0 ? Green : Red, null, TextAnchor.MiddleRight, true);
+        y += 80f;
 
-        // 三格統計
         string[] labels = { "訪客", "判斷正確", "判斷錯誤" };
         string[] vals = { evs.Count.ToString(), ns.CorrectCount.ToString(), (evs.Count - ns.CorrectCount).ToString() };
         float bwid = 270f, gap = 22f, bx = 44f;
         for (int i = 0; i < 3; i++)
         {
-            Box(c, bx + i * (bwid + gap), y, bwid, 152, new Color(1f, 1f, 1f, 0.18f), 8, "Stat" + i);
-            L(c, bx + i * (bwid + gap), y + 16, bwid, 72, vals[i], 54, Ink, Serif, TextAnchor.MiddleCenter, true);
-            L(c, bx + i * (bwid + gap), y + 98, bwid, 42, labels[i], 28, Ink3, null, TextAnchor.MiddleCenter);
+            Box(c, bx + i * (bwid + gap), y, bwid, 164, new Color(1f, 1f, 1f, 0.18f), 8, "Stat" + i);
+            L(c, bx + i * (bwid + gap), y + 18, bwid, 78, vals[i], 58, Ink, Serif, TextAnchor.MiddleCenter, true);
+            L(c, bx + i * (bwid + gap), y + 106, bwid, 44, labels[i], 30, Ink3, null, TextAnchor.MiddleCenter);
         }
-        y += 186f;
+        y += 200f;
 
-        // 兩掣
-        var back = UIKit.Rect(c, 44, y, 420, 150, new Color(0.953f, 0.914f, 0.800f), "BackBtn");
+        var back = UIKit.Rect(c, 44, y, 420, 160, new Color(0.953f, 0.914f, 0.800f), "BackBtn");
         back.sprite = StyleKit.Round(16); back.type = Image.Type.Sliced;
-        L(back.transform, 0, 0, 420, 150, "返回標題", 54, Ink, Serif, TextAnchor.MiddleCenter, true);
+        L(back.transform, 0, 0, 420, 160, "返回標題", 56, Ink, Serif, TextAnchor.MiddleCenter, true);
         backRt = back.rectTransform;
 
-        var next = UIKit.Rect(c, 504, y, 420, 150, new Color(0.184f, 0.365f, 0.227f), "NextBtn");
+        var next = UIKit.Rect(c, 504, y, 420, 160, new Color(0.184f, 0.365f, 0.227f), "NextBtn");
         next.sprite = StyleKit.Round(16); next.type = Image.Type.Sliced;
-        L(next.transform, 0, 0, 420, 150, "下一晚", 54, new Color(0.953f, 0.914f, 0.812f), Serif, TextAnchor.MiddleCenter, true);
+        L(next.transform, 0, 0, 420, 160, "下一晚", 56, new Color(0.953f, 0.914f, 0.812f), Serif, TextAnchor.MiddleCenter, true);
         nextRt = next.rectTransform;
 
-        PaperBehind(parent, c, H, 60f, y + 180f);
+        float total = y + 160f + 30f;
+        PaperBehind(parent, c, total);
+        return total + 70f;
+    }
+
+    /// <summary>守則紙（同一套紙張風格）。</summary>
+    public static float BuildRules(Transform parent, NightData data)
+    {
+        const float w = 968f;
+        var c = UIKit.Place(parent, 56, 0, w, 10f, "RulesInner");
+        float y = Header(c, w, "忠伯 手寫 · 第 " + data.night + " 晚", "看更守則", "守則以忠伯手寫紙條形式出現", "內部", 0f);
+
+        var rules = data.rules;
+        for (int i = 0; i < rules.Length; i++)
+        {
+            float nx = 60f;
+            Box(c, nx, y + 6, 62, 62, new Color(0.235f, 0.157f, 0.078f, 0.55f), 31, "NoEdge");
+            Box(c, nx + 2, y + 8, 58, 58, new Color(0.914f, 0.863f, 0.737f, 0.8f), 29, "NoFill");
+            L(c, nx, y + 6, 62, 62, (i + 1).ToString(), 34, Ink, Serif, TextAnchor.MiddleCenter, true);
+
+            int ln = Lines(rules[i], 740f, 36);
+            var t = L(c, 144f, y + 4, 760f, 52f * ln, rules[i], 36, Ink);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.lineSpacing = 1.2f;
+            y += 52f * ln + 44f;
+        }
+
+        float total = y + 24f;
+        PaperBehind(parent, c, total);
+        return total + 70f;
     }
 }
