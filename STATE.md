@@ -168,3 +168,9 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
   - 用：`https_proxy=http://127.0.0.1:8899 git push origin main`、`https_proxy=http://127.0.0.1:8899 tools/publish_github.sh 0.21.2`
   - 試 IP：`curl -s -o /dev/null -w "%{http_code}" --resolve github.com:443:<ip> "https://github.com/<u>/<r>.git/info/refs?service=git-receive-pack"`（401 = 可用，000/503 = 唔得）
 - 試過想加 SSH key 但 `gh` token 冇 `admin:public_key` scope，冇加到
+
+
+## WebGL 音訊第一次冇聲（v0.21.3 修）
+- 症狀：忠伯第一段（intro_12）有時唔響，之後又正常
+- 原因：Unity WebGL 音訊 clip 嘅解碼係 async；`Resources.Load<AudioClip>` 返嚟時 `loadState == Loading`，即刻 `Play()` 會靜靜咁冇聲
+- 修法：`Start()` 用 `Resources.LoadAll<AudioClip>("Audio")` 逐個 `LoadAudioData()` 預載；`PlayVoice()` 如果 clip 未 Loaded 就 `StartCoroutine(PlayWhenReady(clip, token))` 等佢解碼完，用 `_voiceToken` 防止舊請求遲到蓋新聲；`StopVoice()` 會 `_voiceToken++`
