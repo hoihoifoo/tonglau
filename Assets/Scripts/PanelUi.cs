@@ -100,7 +100,7 @@ public static class PanelUi
         {
             // 印章：放大、向左收入啲、位置低啲
             float sw = W(stamp, 50) + 70f;
-            var st = UIKit.Rect(c, w - sw - 54, y + 78, sw, 112, new Color(0, 0, 0, 0), "Stamp").rectTransform;
+            var st = UIKit.Rect(c, w - sw - 54, y + 112, sw, 112, new Color(0, 0, 0, 0), "Stamp").rectTransform;
             var frame = UIKit.Rect(st, 0, 0, sw, 112, new Color(Red.r, Red.g, Red.b, 0.12f), "StampFrame");
             frame.sprite = StyleKit.Round(10); frame.type = Image.Type.Sliced;
             L(st, 0, 0, sw, 112, stamp, 50, Red, Serif, TextAnchor.MiddleCenter, true);
@@ -164,18 +164,18 @@ public static class PanelUi
                     if (ri > 0)
                     {
                         Box(c, textX, ry, maxW, 2, Rule, 0, "DotRule");
-                        ry += 22f;
+                        ry += 30f;
                     }
 
-                    L(c, textX, ry, 380, 64, r.name, 46, Ink, Serif, TextAnchor.MiddleLeft, true);
-                    float nameW = W(r.name, 46) + 14f;
-                    L(c, textX + nameW, ry + 14, 420, 50, r.job, 32, Ink2);
+                    L(c, textX, ry, 380, 70, r.name, 50, Ink, Serif, TextAnchor.MiddleLeft, true);
+                    float nameW = W(r.name, 50) + 16f;
+                    L(c, textX + nameW, ry + 16, 420, 54, r.job, 34, Ink2);
 
                     string back = "返 " + r.returnTime;
-                    float pw = W(back, 30) + 36f;
-                    Box(c, rightEdge - pw, ry + 8, pw, 50, Pill, 25, "Pill");
-                    L(c, rightEdge - pw, ry + 8, pw, 50, back, 30, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
-                    ry += 78f;
+                    float pw = W(back, 32) + 38f;
+                    Box(c, rightEdge - pw, ry + 10, pw, 54, Pill, 27, "Pill");
+                    L(c, rightEdge - pw, ry + 10, pw, 54, back, 32, new Color(0.953f, 0.914f, 0.812f), null, TextAnchor.MiddleCenter, true);
+                    ry += 92f;
 
                     var chips = r.traits.Split('、');
                     float cx = textX, cy = ry;
@@ -183,33 +183,33 @@ public static class PanelUi
                     {
                         string t = chips[k].Trim();
                         if (t.Length == 0) continue;
-                        float cw = W(t, 32) + 34f;
-                        if (cx + cw > rightEdge) { cx = textX; cy += 66f; }
-                        Box(c, cx, cy, cw, 56, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
-                        var ce = UIKit.Rect(c, cx, cy, cw, 56, new Color(0, 0, 0, 0), "ChipEdge");
+                        float cw = W(t, 34) + 36f;
+                        if (cx + cw > rightEdge) { cx = textX; cy += 80f; }
+                        Box(c, cx, cy, cw, 62, new Color(1f, 1f, 1f, 0.22f), 8, "Chip");
+                        var ce = UIKit.Rect(c, cx, cy, cw, 62, new Color(0, 0, 0, 0), "ChipEdge");
                         ce.sprite = StyleKit.Round(8); ce.type = Image.Type.Sliced;
                         ce.color = new Color(0.275f, 0.196f, 0.118f, 0.35f);
-                        Box(c, cx + 2, cy + 2, cw - 4, 52, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
-                        L(c, cx, cy, cw, 56, t, 32, Ink, null, TextAnchor.MiddleCenter);
+                        Box(c, cx + 2, cy + 2, cw - 4, 58, new Color(0.914f, 0.863f, 0.737f, 0.55f), 6, "ChipFill");
+                        L(c, cx, cy, cw, 62, t, 34, Ink, null, TextAnchor.MiddleCenter);
                         cx += cw + 16f;
                     }
-                    ry = cy + 68f;
+                    ry = cy + 92f;
 
                     if (!string.IsNullOrEmpty(r.note))
                     {
-                        L(c, textX, ry, maxW, 50, "備註　" + r.note, 30, Ink2);
-                        ry += 54f;
+                        L(c, textX, ry, maxW, 58, "備註　" + r.note, 34, Ink2);
+                        ry += 74f;
                     }
-                    ry += 12f;
+                    ry += 26f;
                 }
-                y = ry + 8f;
+                y = ry + 14f;
             }
 
-            y = Mathf.Max(y, rowTop + 136f);
+            y = Mathf.Max(y, rowTop + 158f);
             if (gi < order.Count - 1)
             {
                 Box(c, 44, y + 4, 880, 2, Rule, 0, "UnitRule");
-                y += 26f;
+                y += 42f;
             }
         }
 
@@ -253,23 +253,23 @@ public static class PanelUi
 
             float wx = txtX + bw + 16f;
             L(c, wx, y + 4, rightEdge - wx, 56, e.who, 36, textCol, null, TextAnchor.MiddleLeft, true);
-            float ry = y + 64f;
+            float ry = y + 76f;
 
             int tln = Lines(e.text, maxW, 32);
             var tt = L(c, txtX, ry, maxW, 48f * tln, e.text, 32, Ink);
             tt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            tt.lineSpacing = 1.15f;
-            ry += 46f * tln;
+            tt.lineSpacing = 1.22f;
+            ry += 50f * tln;
 
             if (!string.IsNullOrEmpty(e.why))
             {
                 int ln = Lines(e.why, maxW, 30);
                 var whyT = L(c, txtX, ry, maxW, 44f * ln, e.why, 30, Ink2);
                 whyT.horizontalOverflow = HorizontalWrapMode.Wrap;
-                whyT.lineSpacing = 1.15f;
-                ry += 44f * ln;
+                whyT.lineSpacing = 1.22f;
+                ry += 48f * ln;
             }
-            y = ry + 34f;
+            y = ry + 46f;
         }
 
         var tl = c.GetChild(tlIdx);

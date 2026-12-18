@@ -288,11 +288,21 @@ public class TongLauApp : MonoBehaviour
         vp.gameObject.AddComponent<RectMask2D>();
         content = UIKit.Place(vp, 0, 0, DesignW, 100f, "ScrollContent");
 
-        // 關閉掣：米紙色圓底 + 深墨色 ✕（之前深底深字，同頂欄撈埋一齊睇唔到）
-        var x = UIKit.Rect(overlay, DesignW - 36 - 112, 6, 112, 112, new Color(0.953f, 0.914f, 0.800f), "CloseX");
+        // 關閉掣：放喺紙張右上角「入面」；✕ 用兩條斜線畫（唔靠字型，保證見到）
+        var ink = new Color(0.169f, 0.129f, 0.094f);
+        var x = UIKit.Rect(overlay, DesignW - 56 - 46 - 92, 122 + 14, 92, 92, new Color(0.953f, 0.914f, 0.800f), "CloseX");
         x.sprite = UIKit.Circle();
-        var xl = UIKit.Label(x.transform, 0, 0, 112, 112, "✕", 62, new Color(0.169f, 0.129f, 0.094f));
-        xl.fontStyle = FontStyle.Bold;
+        var ring = UIKit.Rect(x.transform, 0, 0, 92, 92, new Color(0.235f, 0.157f, 0.078f, 0.45f), "CloseXEdge");
+        ring.sprite = UIKit.Circle();
+        var hole = UIKit.Rect(x.transform, 3, 3, 86, 86, new Color(0.953f, 0.914f, 0.800f), "CloseXFill");
+        hole.sprite = UIKit.Circle();
+        for (int k = 0; k < 2; k++)
+        {
+            var bar = UIKit.Rect(x.transform, 0, 0, 52, 9, ink, "XBar" + k);
+            bar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            bar.rectTransform.anchoredPosition = new Vector2(46f, -46f);
+            bar.rectTransform.localEulerAngles = new Vector3(0f, 0f, k == 0 ? 45f : -45f);
+        }
         closeX = x.rectTransform;
 
         overlay.gameObject.SetActive(false);
