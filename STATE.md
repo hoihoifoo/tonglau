@@ -187,3 +187,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 註：headless Chrome/browser-harness 撳唔到 Unity canvas（click / CDP mouse 都唔觸發），所以呢部分只能靠 iPhone 實測
 
 - ✅ 2026-12-19 用戶 iPhone 實測：v0.21.5 三句忠伯都聽到（unlock clip + 0.3s 延遲 + isPlaying 重試係有效組合）
+
+
+## 靜音掣＋真人錄音流程（v0.22.0）
+- 靜音掣：夜更畫面右上（TopH 下面）圓形「聲」→ 撳變「靜」＋紅斜線；用 `AudioListener.volume`（0/1），存 `PlayerPrefs "tl_muted"`；`ApplyMute()` 同步 UI；只喺夜更畫面（標題／開場未有）
+- 真人錄音：`python3 tools/add_voice.py <file> <clip> [--line "..."] [--night N]` → 轉 64k mono mp3、寫入 `tools/manual_voice.json`；`gen_voice.py --force` 會跳過 manual 名（同 HAND_MADE 角色）
+- clip 名：`n{晚}_{次序}`（次序 0-based，跟 night{n}.json visitors）、`intro_1..3`
+- 角色 → clip：李伯 n1_1,n2_1,n3_0｜黃師奶 n1_2,n2_2,n3_2｜梁太 n1_3,n2_5,n3_3,n3_5｜周小妹妹 n1_4｜陳美玲 n1_5｜何婆婆 n1_6｜鄭小姐 n1_7,n3_7｜陳太 n2_0,n3_4｜陳生 n2_4,n2_7｜林小姐 n2_6,n3_8｜馮生 n3_6｜阿 Ken n1_0,n2_3,n3_1（已錄）｜忠伯 intro_1..3（已錄）
