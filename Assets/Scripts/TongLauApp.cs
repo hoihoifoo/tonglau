@@ -44,6 +44,7 @@ public class TongLauApp : MonoBehaviour
     RectTransform _introOverlay;
     Text _introPlayHint;
     AudioSource _voice;
+    int _voiceToken;
     readonly List<Text> _introLines = new List<Text>();
     int _introTaps;
     float _contentH, _scrollY, _viewH, _pressScroll;
@@ -426,6 +427,9 @@ public class TongLauApp : MonoBehaviour
         _voice.loop = false;
         _voice.volume = 0.95f;
         _voice.spatialBlend = 0f;
+        // WebGL 解碼係 async：唔預先 load，第一次撳可能冇聲（尤其 intro_12）
+        var allClips = Resources.LoadAll<AudioClip>("Audio");
+        for (int i = 0; i < allClips.Length; i++) allClips[i].LoadAudioData();
     }
 
     // ---------- 面板（登記簿／守則）同夜更報告：可上下捲動 + 右上角 ✕ ----------
@@ -861,13 +865,35 @@ public class TongLauApp : MonoBehaviour
         if (_voice == null) return;
         var c = Resources.Load<AudioClip>("Audio/" + clip);
         _voice.Stop();
+        _voiceToken++;
         if (c == null) { _voice.clip = null; return; }
+        if (c.loadState == AudioDataLoadState.Loaded)
+        {
+            _voice.clip = c;
+            _voice.Play();
+        }
+        else
+        {
+            StartCoroutine(PlayWhenReady(c, _voiceToken));
+        }
+    }
+
+    System.Collections.IEnumerator PlayWhenReady(AudioClip c, int token)
+    {
+        while (c.loadState == AudioDataLoadState.Loading)
+        {
+            c.LoadAudioData();
+            yield return null;
+        }
+        if (token != _voiceToken) yield break;
+        if (_voice == null || c.loadState != AudioDataLoadState.Loaded) yield break;
         _voice.clip = c;
         _voice.Play();
     }
 
     void StopVoice()
     {
+        _voiceToken++;
         if (_voice != null) _voice.Stop();
     }
 
