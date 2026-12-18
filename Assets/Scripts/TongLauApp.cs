@@ -38,6 +38,7 @@ public class TongLauApp : MonoBehaviour
     RectTransform _panelVp, _panelContent, _panelX, _reportVp, _reportContent, _reportX;
     RectTransform _vp, _scrollContent;
     RectTransform _rainRoot;
+    int _endingMode;   // 0 = 夜更報告，1 = 失守，2 = 完
     Image _sceneBg;
     float _contentH, _scrollY, _viewH, _pressScroll;
     Vector2 _pressLocal;
@@ -602,8 +603,49 @@ public class TongLauApp : MonoBehaviour
         RefreshNight();
     }
 
+    void ShowEnding(int mode)
+    {
+        _endingMode = mode;
+        ClearChildren(_reportContent);
+        RectTransform l, r;
+        string[] lines;
+        string kicker, title, stamp, left, right;
+        Color rc;
+        if (mode == 1)
+        {
+            kicker = "第 " + _ns.Data.night + " 晚 · 天光 6:00am";
+            title = "失守"; stamp = "失守";
+            lines = new string[] {
+                "你開咗閘畀唔應該入嘅人。",
+                "大廈嘅安全度跌到零，住客連夜搬走。",
+                "**管理處嘅燈，就咁熄咗。**"
+            };
+            left = "返回標題"; right = "再守一晚";
+            rc = new Color(0.20f, 0.38f, 0.26f);
+        }
+        else
+        {
+            kicker = "第 3 晚 · 天光 6:00am";
+            title = "天光"; stamp = "已交更";
+            lines = new string[] {
+                "三晚都守得住。大廈靜返少少。",
+                "但你開始覺得——",
+                "**鐵閘後面，仲有啲嘢未走。**",
+                "（測試版完 · 多謝你守到天光）"
+            };
+            left = "返回標題"; right = "再玩一次";
+            rc = new Color(0.20f, 0.38f, 0.26f);
+        }
+        float h = PanelUi.BuildEnding(_reportContent, kicker, title, stamp, lines, left, right, rc, out l, out r);
+        _reportContent.sizeDelta = new Vector2(DesignW, h);
+        _reportBack = l; _reportNext = r;
+        BeginScroll(_reportVp, _reportContent, h);
+        _reportOverlay.gameObject.SetActive(true);
+    }
+
     void ShowReport()
     {
+        _endingMode = 0;
         ClearChildren(_reportContent);
         RectTransform back, next;
         float h = PanelUi.BuildReport(_reportContent, _ns, out back, out next);
@@ -649,12 +691,20 @@ public class TongLauApp : MonoBehaviour
                 if (cx != null && RectTransformUtility.RectangleContainsScreenPoint(cx, pos, null)) { ClosePanels(); return; }
                 if (repOpen)
                 {
-                    if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null)) { ClosePanels(); BackToTitle(); return; }
+                    if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null)) { _endingMode = 0; ClosePanels(); BackToTitle(); return; }
                     if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null))
                     {
+                        if (_endingMode != 0)
+                        {
+                            int again = _endingMode == 1 ? _nightNum : 1;
+                            _endingMode = 0;
+                            ClosePanels();
+                            StartNight(again);
+                            return;
+                        }
                         int next = _nightNum + 1;
-                        if (_ns.Safety <= 0) { Toast("失守咗，冇得返工喇"); return; }
-                        if (Resources.Load<TextAsset>("night" + next) == null) { Toast("第 " + next + " 晚快將開放"); return; }
+                        if (_ns.Safety <= 0) { ShowEnding(1); return; }
+                        if (Resources.Load<TextAsset>("night" + next) == null) { ShowEnding(2); return; }
                         ClosePanels();
                         StartNight(next);
                         return;

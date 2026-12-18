@@ -400,6 +400,37 @@ public static class PanelUi
         return total + 70f;
     }
 
+    /// <summary>結局卡（失守／天光）。</summary>
+    public static float BuildEnding(Transform parent, string kicker, string title, string stamp,
+        string[] lines, string leftLabel, string rightLabel, Color rightCol,
+        out RectTransform leftRt, out RectTransform rightRt)
+    {
+        const float w = 968f;
+        var c = UIKit.Place(parent, 56, 0, w, 10f, "EndInner");
+        float y = Header(c, w, kicker, title, "", stamp, 0f);
+        y += 20f;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            float th = RichParagraph(c, 70, y, w - 150, lines[i], 42, Ink, Red, Kai);
+            y += Mathf.Max(th, 60f) + 26f;
+        }
+        y += 20f;
+
+        var l = UIKit.Rect(c, 44, y, 420, 160, new Color(0.953f, 0.914f, 0.800f), "EndL");
+        l.sprite = StyleKit.Round(16); l.type = Image.Type.Sliced;
+        L(l.transform, 0, 0, 420, 160, leftLabel, 52, Ink, Serif, TextAnchor.MiddleCenter, true);
+        leftRt = l.rectTransform;
+
+        var r = UIKit.Rect(c, 504, y, 420, 160, rightCol, "EndR");
+        r.sprite = StyleKit.Round(16); r.type = Image.Type.Sliced;
+        L(r.transform, 0, 0, 420, 160, rightLabel, 52, new Color(0.953f, 0.914f, 0.812f), Serif, TextAnchor.MiddleCenter, true);
+        rightRt = r.rectTransform;
+
+        float total = y + 160f + 30f;
+        PaperBehind(parent, c, total);
+        return total + 70f;
+    }
+
     /// <summary>簡單紙條（手電筒／對講機結果）。</summary>
     public static float BuildSimple(Transform parent, string kicker, string title, string stamp, string[] lines)
     {

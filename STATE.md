@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（**v0.18.5**：第 1–3 晚都可玩；落雨 overlay、手電筒（5 次）、對講機（3 次）、夜更報告→下一晚）
+- 未上線（**v0.19.0**：第 1–3 晚都可玩；落雨 overlay、手電筒（5 次）、對講機（3 次）、夜更報告→下一晚）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -107,3 +107,12 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 落雨夜唔再加 overlay 雨線（背景圖本身有雨），`isRaining` 只用嚟計手電筒「身上乾爽」同守則 6
 - `night2.json` 用落雨圖、`night3.json` 用霧圖；三張都係 960×1280
 - 角色名正確寫法：**忠伯**（唔係忠白）
+
+
+## 1–3 晚完整化（v0.19.0）
+- 結局卡：`PanelUi.BuildEnding(...)`＋`TongLauApp.ShowEnding(1=失守,2=天光完)`；報告撳「下一晚」時安全度 0 → 失守卡（再守一晚=重打該晚）、冇下一晚檔 → 天光完（再玩一次）
+- `_endingMode` 控制報告兩粒掣（0=夜更報告、1=失守、2=完）
+- 登記簿補齊 16 單位／18 住客（3A 何婆婆+何先生、3B 林小姐、4A 周氏三兄妹、5A 吳先生、6A 馮生、7A 曾生、7B 已封）
+- 守則 1 改成「只可以畀住客登記簿上嘅住客入嚟…」（原本寫「今晚訪客通知」但冇呢個紙）
+- 第 1 晚加兩個訪客測守則 3/4：1:15am 4A 周小妹妹、2:10am 3A 何婆婆（依家 8 個訪客、4 個異常）
+- `NightCheck` 期望更新：visitors 8 / events 8 / allOpen safety 0；再加失守／天光截圖

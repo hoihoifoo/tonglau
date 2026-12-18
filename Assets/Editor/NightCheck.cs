@@ -21,15 +21,15 @@ public static class NightCheck
         // ---- 1) Core 邏輯 ----
         var ta = Resources.Load<TextAsset>("night1");
         var data = JsonUtility.FromJson<NightData>(ta.text);
-        bool ok = data != null && data.visitors.Length == 6 && data.rules.Length == 4;
+        bool ok = data != null && data.visitors.Length == 8 && data.rules.Length == 4;
 
         var correct = new NightState(data);
         while (!correct.Done) correct.Decide(correct.Current.open);
-        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Events.Count == 6;
+        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Events.Count == 8;
 
         var allOpen = new NightState(data);
         while (!allOpen.Done) allOpen.Decide(true);
-        bool openOk = allOpen.Safety == 1 && allOpen.Trust == 100;
+        bool openOk = allOpen.Safety == 0 && allOpen.Trust == 100;
 
         var allDeny = new NightState(data);
         while (!allDeny.Done) allDeny.Decide(false);
@@ -83,6 +83,11 @@ public static class NightCheck
         Debug.Log("NIGHTCHECK rain3=" + (rr != null && rr.gameObject.activeSelf));
         typeof(TongLauApp).GetMethod("OpenIntercom", F).Invoke(app, null);
         Shoot("/tmp/tonglau_intercom" + suf + ".png");
+        typeof(TongLauApp).GetMethod("ClosePanels", F).Invoke(app, null);
+        typeof(TongLauApp).GetMethod("ShowEnding", F).Invoke(app, new object[] { 1 });
+        Shoot("/tmp/tonglau_lose" + suf + ".png");
+        typeof(TongLauApp).GetMethod("ShowEnding", F).Invoke(app, new object[] { 2 });
+        Shoot("/tmp/tonglau_win" + suf + ".png");
 
         Debug.Log("NIGHTCHECK=" + (ok && correctOk && openOk && denyOk && n23 ? "OK" : "FAIL"));
     }
