@@ -236,7 +236,7 @@ public class TongLauApp : MonoBehaviour
 
         // 註
         var note = UIKit.Label(ad, 0, ty + 4 * 96f + 26, pw, 54,
-            "＊前任看更忠伯已離職，<color=#a3261d><b>原因不明</b></color>。", 36, new Color(0.42f, 0.298f, 0.212f));
+            "前任看更忠伯已離職，<color=#a3261d><b>原因不明</b></color>。", 36, new Color(0.42f, 0.298f, 0.212f));
         note.supportRichText = true;
 
         // 撕紙邊（7 條，其中 2 條被撕短）
