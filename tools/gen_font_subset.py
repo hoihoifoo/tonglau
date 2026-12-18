@@ -26,8 +26,10 @@ def main():
     chars = set()
     for path in glob.glob(os.path.join(ROOT, 'Assets/**/*.cs'), recursive=True):
         src = open(path, encoding='utf-8').read()
-        for s in re.findall(r'"([^"]*[\u4e00-\u9fff][^"]*)"', src):
-            chars |= set(s)
+        # 逐行拎字串：成個檔一次過搵會俾引號／註解打亂配對，漏字（例如「離」）
+        for line in src.splitlines():
+            for s in re.findall(r'"([^"]*[\u4e00-\u9fff][^"]*)"', line):
+                chars |= set(s)
     for jf in glob.glob(os.path.join(ROOT, 'Assets/Resources/**/*.json'), recursive=True):
         txt = open(jf, encoding='utf-8').read()
         chars |= set(c for c in txt if '\u4e00' <= c <= '\u9fff')

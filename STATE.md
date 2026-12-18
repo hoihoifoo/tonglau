@@ -123,3 +123,9 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 網頁版：`http://192.168.0.123:8091/`（本機）；GitHub Pages：`https://hoihoifoo.github.io/tonglau/`（gh-pages branch，Build/vX.Y.Z/ 版本化資料夾）
 - 發佈：`tools/publish_github.sh 0.19.2`（注意唔好加 v，script 自己會加；加咗會變 vv0.19.0）
 - build 指令要加 `TL_VERSION=0.19.2`；`ProjectSetup.BuildWebGL()` 會設定 productName「唐樓管理員」＋ bundleVersion（標題同版本字跟住變）
+
+
+## 字型子集陷阱（v0.19.3 修）
+- `tools/gen_font_subset.py` 原本對成個 .cs 檔做 `re.findall(r'"([^"]*[一-鿿][^"]*)"')`，引號／註解會打亂配對，漏字（「離」就係咁唔見，變成「已職」）
+- 已改成**逐行**掃描；改完 835 字（之前 929 有雜字），並有驗證 script：JSON 全部字串＋C# 逐行字串內嘅 CJK 字都要喺 `/tmp/tl_chars.txt` 內
+- 見到 UI 有字消失，第一時間查 `Assets/Resources/Fonts/*.ttf|otf` 有冇該字（fontTools cmap）
