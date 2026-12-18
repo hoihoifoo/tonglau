@@ -10,6 +10,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_URL = 'https://github.com/justfont/open-huninn-font/releases/download/v2.0/jf-openhuninn-2.0.ttf'
 FULL_TTF = '/tmp/jf-openhuninn.ttf'
 OUT_TTF = os.path.join(ROOT, 'Assets/Resources/Fonts/cjk_round.ttf')
+SERIF_URL = 'https://github.com/notofonts/noto-cjk/raw/main/Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Bold.otf'
+SERIF_SRC = '/tmp/NotoSerifTC-Bold.otf'
+SERIF_OUT = os.path.join(ROOT, 'Assets/Resources/Fonts/serif_bold.otf')
 
 
 def main():
@@ -45,6 +48,20 @@ def main():
         '--drop-tables+=DSIG',
     ])
     print('字數', len(chars), '輸出', OUT_TTF, os.path.getsize(OUT_TTF), 'bytes')
+
+    # 標題用明體（Noto Serif TC Bold，OFL）
+    if not os.path.exists(SERIF_SRC):
+        print('下載 Noto Serif TC Bold…')
+        urllib.request.urlretrieve(SERIF_URL, SERIF_SRC)
+    subset.main([
+        SERIF_SRC,
+        f'--text-file={text_file}',
+        f'--output-file={SERIF_OUT}',
+        '--no-hinting',
+        '--desubroutinize',
+        '--drop-tables+=DSIG',
+    ])
+    print('明體輸出', SERIF_OUT, os.path.getsize(SERIF_OUT), 'bytes')
 
 
 if __name__ == '__main__':

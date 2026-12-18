@@ -26,6 +26,7 @@ public class TongLauApp : MonoBehaviour
     Text _toast;
     Text _dialogue;
     RectTransform _startBtn, _openBtn, _denyBtn;
+    static Sprite LoadSpriteDummy;
 
     // 第 1 晚 Core 狀態
     NightState _ns;
@@ -33,9 +34,7 @@ public class TongLauApp : MonoBehaviour
     readonly List<Image> _shields = new List<Image>();
     readonly List<Image> _toolTiles = new List<Image>();
     readonly List<RectTransform> _toolRects = new List<RectTransform>();
-    RectTransform _panelOverlay, _reportOverlay, _reportClose;
-    Text _panelTitle, _panelBody, _reportBody;
-    readonly List<Text> _reportLines = new List<Text>();
+    RectTransform _panelOverlay, _reportOverlay, _reportBack, _reportNext;
     bool _panelOpen;
 
     // 版面（1080 闊；實際高度跟機種，Expand 下 ≥1920）
@@ -274,37 +273,39 @@ public class TongLauApp : MonoBehaviour
         BuildPanels();
     }
 
-    // ---------- 面板（登記簿／守則）同夜更報告 ----------
+    // ---------- 面板（登記簿／守則）同夜更報告（用 PanelUi 砌，跟 mockup） ----------
     void BuildPanels()
     {
         _panelOverlay = UIKit.Place(_nightScreen, 0, 0, DesignW, _H, "PanelOverlay");
-        UIKit.Rect(_panelOverlay, 0, 0, DesignW, _H, new Color(0f, 0f, 0f, 0.6f), "Dim");
-        var card = UIKit.Rect(_panelOverlay, 50, 110, DesignW - 100, 1480, new Color(0.91f, 0.86f, 0.72f), "Card");
-        card.sprite = StyleKit.Round(22); card.type = Image.Type.Sliced;
-        _panelTitle = UIKit.Label(card.transform, 44, 34, DesignW - 190, 84, "", 58, Ink, TextAnchor.MiddleLeft);
-        _panelTitle.fontStyle = FontStyle.Bold;
-        _panelBody = UIKit.Label(card.transform, 44, 140, DesignW - 190, 1260, "", 30, Ink, TextAnchor.UpperLeft);
-        _panelBody.horizontalOverflow = HorizontalWrapMode.Wrap;
-        _panelBody.verticalOverflow = VerticalWrapMode.Truncate;
-        _panelBody.lineSpacing = 1.2f;
-        UIKit.Label(card.transform, 44, 1415, DesignW - 190, 44, "（撳畫面任意位置收埋）", 26, new Color(0.4f, 0.35f, 0.28f), TextAnchor.MiddleLeft);
+        UIKit.Rect(_panelOverlay, 0, 0, DesignW, _H, new Color(0.03f, 0.04f, 0.035f, 0.62f), "Dim");
         _panelOverlay.gameObject.SetActive(false);
 
         _reportOverlay = UIKit.Place(_nightScreen, 0, 0, DesignW, _H, "ReportOverlay");
-        UIKit.Rect(_reportOverlay, 0, 0, DesignW, _H, new Color(0f, 0f, 0f, 0.72f), "Dim");
-        var rcard = UIKit.Rect(_reportOverlay, 50, 170, DesignW - 100, 1380, new Color(0.91f, 0.86f, 0.72f), "ReportCard");
-        rcard.sprite = StyleKit.Round(22); rcard.type = Image.Type.Sliced;
-        var title = UIKit.Label(rcard.transform, 44, 34, DesignW - 190, 90, "夜更報告 · 天光", 60, Ink, TextAnchor.MiddleLeft);
-        title.fontStyle = FontStyle.Bold;
-        _reportBody = UIKit.Label(rcard.transform, 44, 150, DesignW - 190, 1010, "", 34, Ink, TextAnchor.UpperLeft);
-        _reportBody.horizontalOverflow = HorizontalWrapMode.Wrap;
-        _reportBody.lineSpacing = 1.25f;
-
-        var close = UIKit.Rect(_reportOverlay, 290, 1560, 500, 150, Paper, "BackToTitle");
-        _reportClose = close.rectTransform;
-        close.sprite = StyleKit.Round(40); close.type = Image.Type.Sliced;
-        UIKit.Label(close.transform, 0, 0, 500, 150, "返 回 標 題", 54, Ink).fontStyle = FontStyle.Bold;
+        UIKit.Rect(_reportOverlay, 0, 0, DesignW, _H, new Color(0.03f, 0.04f, 0.035f, 0.68f), "Dim");
         _reportOverlay.gameObject.SetActive(false);
+    }
+
+    void ClearChildren(RectTransform parent)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            var c = parent.GetChild(i);
+            if (c.name == "Dim") continue;
+            if (Application.isPlaying) Destroy(c.gameObject); else DestroyImmediate(c.gameObject);
+        }
+    }
+
+    /// <summary>高度唔係 1920 時，將面板內容垂直置中。</summary>
+    RectTransform ContentLayer(RectTransform overlay)
+    {
+        var go = new GameObject("Content", typeof(RectTransform));
+        var rt = go.GetComponent<RectTransform>();
+        rt.SetParent(overlay, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.sizeDelta = new Vector2(DesignW, DesignH);
+        rt.anchoredPosition = new Vector2(0f, (_H - DesignH) * 0.5f);
+        return rt;
     }
 
     // ---------- Core 接駁 ----------
@@ -348,55 +349,46 @@ public class TongLauApp : MonoBehaviour
         _timeFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(18f, 180f * v.progress), 26f);
     }
 
-    void ShowReport()
-    {
-        var sb = new StringBuilder();
-        for (int i = 0; i < _ns.Report.Count; i++) sb.Append(_ns.Report[i]).Append("\n\n");
-
-        if (_ns.Safety <= 0) sb.Append("\n【失守】忠安樓燈全熄，你望到閘外排滿住客……");
-        else sb.Append("\n安全度　" + _ns.Safety + " / 3　　住客信任　" + _ns.Trust + " / 100");
-        _reportBody.text = sb.ToString();
-        _reportOverlay.gameObject.SetActive(true);
-    }
-
     void OpenPanel(int which)
     {
         _panelOpen = true;
+        ClearChildren(_panelOverlay);
+        var content = ContentLayer(_panelOverlay);
         if (which == 0)
         {
-            _panelTitle.text = "住客登記簿";
-            var sb = new StringBuilder();
-            var rs = _ns.Data.residents;
-            for (int i = 0; i < rs.Length; i++)
-            {
-                var r = rs[i];
-                sb.Append(r.unit).Append("　").Append(r.name).Append("　").Append(r.job).Append("\n");
-                sb.Append("　　").Append(r.traits).Append("　返 ").Append(r.returnTime).Append("\n");
-                if (!string.IsNullOrEmpty(r.note)) sb.Append("　　").Append(r.note).Append("\n");
-                sb.Append("\n");
-            }
-            _panelBody.text = sb.ToString();
+            PanelUi.BuildRegister(content, _ns.Data, DesignH);
         }
         else
         {
-            _panelTitle.text = "看更守則";
-            var sb = new StringBuilder();
+            // 守則紙（簡單版，之後可再執）
+            var card = UIKit.Rect(content, 56, 240, 968, 1200, PanelUi.Paper1, "RulesPaper");
+            card.sprite = StyleKit.Round(10); card.type = Image.Type.Sliced;
+            var title = UIKit.Label(content, 100, 290, 800, 90, "看更守則", 62, PanelUi.Ink, TextAnchor.MiddleLeft);
+            title.font = PanelUi.Serif; title.fontStyle = FontStyle.Bold;
+            UIKit.Rect(content, 96, 386, 888, 3, new Color(0.275f, 0.176f, 0.098f, 0.55f), "Hr");
+            float y = 420f;
             var rules = _ns.Data.rules;
-            for (int i = 0; i < rules.Length; i++) sb.Append(i + 1).Append("．").Append(rules[i]).Append("\n\n");
-            _panelBody.text = sb.ToString();
+            for (int i = 0; i < rules.Length; i++)
+            {
+                var t = UIKit.Label(content, 100, y, 900, 200, (i + 1) + "．" + rules[i], 38, PanelUi.Ink, TextAnchor.UpperLeft);
+                t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                t.lineSpacing = 1.2f;
+                y += 60f + Mathf.Ceil(rules[i].Length / 22f) * 46f;
+            }
+            UIKit.Label(content, 0, 1330, DesignW, 44, "撳畫面任何位置收埋", 26, PanelUi.Ink3, TextAnchor.MiddleCenter);
         }
         _panelOverlay.gameObject.SetActive(true);
     }
 
-    /// <summary>枱面物件：x＝左邊、bottomY＝底部（貼住枱面）、w＝闊；高度跟原圖比例。</summary>
-    RectTransform Prop(string res, float x, float bottomY, float w)
+    void ShowReport()
     {
-        var tex = Resources.Load<Texture2D>(res);
-        if (tex == null) return null;
-        float h = w * tex.height / tex.width;
-        var img = UIKit.Rect(_nightScreen, x, bottomY - h, w, h, Color.white, res);
-        img.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
-        return img.rectTransform;
+        ClearChildren(_reportOverlay);
+        var content = ContentLayer(_reportOverlay);
+        RectTransform back, next;
+        PanelUi.BuildReport(content, _ns, DesignH, out back, out next);
+        _reportBack = back;
+        _reportNext = next;
+        _reportOverlay.gameObject.SetActive(true);
     }
 
     static Sprite LoadSprite(string resPath)
@@ -435,8 +427,10 @@ public class TongLauApp : MonoBehaviour
         // 夜更報告開住：只認「返回標題」掣
         if (_reportOverlay != null && _reportOverlay.gameObject.activeSelf)
         {
-            if (_reportClose != null && RectTransformUtility.RectangleContainsScreenPoint(_reportClose, pos, null))
+            if (_reportBack != null && RectTransformUtility.RectangleContainsScreenPoint(_reportBack, pos, null))
                 BackToTitle();
+            else if (_reportNext != null && RectTransformUtility.RectangleContainsScreenPoint(_reportNext, pos, null))
+                Toast("第 2 晚「落雨夜」快將開放");
             return;
         }
 

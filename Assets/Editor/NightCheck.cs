@@ -20,7 +20,7 @@ public static class NightCheck
 
         var correct = new NightState(data);
         while (!correct.Done) correct.Decide(correct.Current.open);
-        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Report.Count == 6;
+        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Events.Count == 6;
 
         var allOpen = new NightState(data);
         while (!allOpen.Done) allOpen.Decide(true);
@@ -42,6 +42,7 @@ public static class NightCheck
                   + " clock=" + ((Text)typeof(TongLauApp).GetField("_clockLabel", F).GetValue(app)).text);
 
         typeof(TongLauApp).GetMethod("OpenPanel", F).Invoke(app, new object[] { 0 });
+        Canvas.ForceUpdateCanvases();
         Shoot("/tmp/tonglau_panel_book.png");
         typeof(TongLauApp).GetMethod("OpenPanel", F).Invoke(app, new object[] { 1 });
         Shoot("/tmp/tonglau_panel_rules.png");
