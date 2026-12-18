@@ -10,9 +10,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VER="${1:-$(date +%Y%m%d-%H%M)}"
-REPO="hoihoifoo/cattaro"
-URL="https://hoihoifoo.github.io/cattaro/"
-STAGE="/tmp/cattaro-gh-pages"
+REPO="hoihoifoo/tonglau"
+URL="https://hoihoifoo.github.io/tonglau/"
+STAGE="/tmp/tonglau-gh-pages"
 GH="$HOME/bin/gh"
 SLUG="v$(printf '%s' "$VER" | tr -c 'a-zA-Z0-9.' '-' | sed 's/-*$//')"
 
@@ -43,7 +43,7 @@ PY
 cd "$STAGE"
 git init -q -b gh-pages
 git add -A
-git -c user.name="hoihoifoo" -c user.email="hoihoifoo@users.noreply.github.com" commit -qm "Cat Taro Sort $VER"
+git -c user.name="hoihoifoo" -c user.email="hoihoifoo@users.noreply.github.com" commit -qm "Tong Lau $VER"
 git remote add origin "https://github.com/$REPO.git" 2>/dev/null || git remote set-url origin "https://github.com/$REPO.git"
 git push -q -f origin gh-pages
 
