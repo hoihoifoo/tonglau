@@ -146,3 +146,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 角色 pitch/rate 表 `VOICE`（李伯 .80/150、馮生 .78/150、忠伯 .76/145、何婆婆 .86/145、周小妹妹 1.22/190 …）
 - Unity：`TongLauApp._voice`（AudioSource，Start 時 add）；`PlayVoice("n{n}_{index}")` 喺 `RefreshNight()`；報告／返回標題／Done 時 `StopVoice()`；開場 3 句一下一下播（`_introTaps`）
 - 未做：靜音掣、音量設定；WebGL 首次要用戶互動先出聲
+
+
+## 阿 Ken 用你錄音（v0.21.1）
+- 用戶提供 `audio_f82ce12fdf07.mp3`（3.4s，「我係 2B 阿 Ken，今晚早咗一點」）→ 轉 mono 44.1k 64k → 覆蓋 `n1_0.mp3`、`n2_3.mp3`、`n3_1.mp3`
+- 三晚 阿 Ken 對白統一改做「我係 2B 阿 Ken，今晚早咗一點。」（同聲帶一致；亦解釋點解佢 3–4am 返但提早返）
+- `tools/gen_voice.py` 加 `HAND_MADE` 集（阿 Ken），唔會覆蓋手動錄音
+- 有 ASR 環境：`~/AI/whisper-venv`（faster-whisper small，CPU）；要先用 ffmpeg 轉 16k wav 再傳 numpy array（av 版本唔相容）
