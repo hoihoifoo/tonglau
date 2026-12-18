@@ -153,3 +153,9 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 三晚 阿 Ken 對白統一改做「我係 2B 阿 Ken，今晚早咗一點。」（同聲帶一致；亦解釋點解佢 3–4am 返但提早返）
 - `tools/gen_voice.py` 加 `HAND_MADE` 集（阿 Ken），唔會覆蓋手動錄音
 - 有 ASR 環境：`~/AI/whisper-venv`（faster-whisper small，CPU）；要先用 ffmpeg 轉 16k wav 再傳 numpy array（av 版本唔相容）
+
+
+## 忠伯錄音（v0.21.2）
+- 用戶錄音：`audio_8baa6edf1194.mp3`（5.6s，「你係新嚟嘅看更？我係忠伯，以前守呢度」）→ `intro_12.mp3`；`audio_42998c09564e.mp3`（2.6s，「記住，唔好開錯門」）→ `intro_3.mp3`；刪咗 intro_1/intro_2
+- 開場改成兩步：第一步 l1+l2 一齊出（配 intro_12），撳一下 → 出第三句紅字（配 intro_3），再撳 → 第 1 晚
+- `gen_voice.py`：`HAND_MADE = {"阿 Ken", "忠伯"}`，`INTRO = []`（忠伯唔再由 say 生成）
