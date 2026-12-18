@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（**v0.13.0**：第 1 晚可玩＋登記簿／夜更報告面板執靚，跟用戶 HTML mockup）
+- 未上線（**v0.17.0**：開始畫面＝招聘街招；第 1 晚可玩；三個面板跟 mockup（含可捲動＋✕）)
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -81,3 +81,11 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
   （由全部 `.cs` + `docs/*.md` 抽字；用 jf open 粉圓 v2.0 重新 subset → `Assets/Resources/Fonts/cjk_round.ttf`。
   唔跑嘅話新字會變空白／豆腐。現時 821 字 / 295KB）
 - 改完大嘢：更新呢個檔 → `git add -A && git commit && git tag tonglau-v<ver>`
+
+
+## 介面現況（v0.17）
+- 開始畫面：`BuildTitle()` — 招聘街招（誠聘/唐樓管理員/表格/撕紙邊/膠紙/急聘印），背景 `theme/title_bg.png`，綠掣「應徵上班」
+- 面板：`Assets/Scripts/PanelUi.cs`（登記簿／夜更報告／看更守則；先砌內容 → `PaperBehind()` 補紙；`BuildX()` 回傳內容總高）
+- 捲動：`TongLauApp` 自製拖捲（`_vp`／`_scrollContent`／`SetScroll`），✕ 用兩條斜線畫（唔靠字型）
+- 字型：`tools/gen_font_subset.py` 出三個檔 — `cjk_round.ttf`（圓體）、`serif_bold.otf`（明體標題）、`kai.ttf`（楷體守則）
+- mockup 來源：用戶 zip `唐樓管理員_UI執靚`（panels.css/js、title.html/css、title_bg.png）
