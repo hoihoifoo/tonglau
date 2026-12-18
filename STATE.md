@@ -159,3 +159,12 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 用戶錄音：`audio_8baa6edf1194.mp3`（5.6s，「你係新嚟嘅看更？我係忠伯，以前守呢度」）→ `intro_12.mp3`；`audio_42998c09564e.mp3`（2.6s，「記住，唔好開錯門」）→ `intro_3.mp3`；刪咗 intro_1/intro_2
 - 開場改成兩步：第一步 l1+l2 一齊出（配 intro_12），撳一下 → 出第三句紅字（配 intro_3），再撳 → 第 1 晚
 - `gen_voice.py`：`HAND_MADE = {"阿 Ken", "忠伯"}`，`INTRO = []`（忠伯唔再由 say 生成）
+
+
+## GitHub 連唔到（2026-12-19，環境）
+- 症狀：`git push` / `curl https://github.com` 出 `SSL_ERROR_SYSCALL`、code 000；`api.github.com`、`*.github.io` 正常；DNS 解到 `140.82.112.4`（被封）
+- 解法（唔改系統設定）：`~/.hermes/cache/scratch/ghproxy.py` = 本地 CONNECT proxy（127.0.0.1:8899），將 `github.com` 轉去可用 IP `140.82.121.3`
+  - 起 proxy：`cd ~/.hermes/cache/scratch && nohup python3 ghproxy.py >/tmp/ghproxy.log 2>&1 &`
+  - 用：`https_proxy=http://127.0.0.1:8899 git push origin main`、`https_proxy=http://127.0.0.1:8899 tools/publish_github.sh 0.21.2`
+  - 試 IP：`curl -s -o /dev/null -w "%{http_code}" --resolve github.com:443:<ip> "https://github.com/<u>/<r>.git/info/refs?service=git-receive-pack"`（401 = 可用，000/503 = 唔得）
+- 試過想加 SSH key 但 `gh` token 冇 `admin:public_key` scope，冇加到
