@@ -21,7 +21,7 @@ def main():
         urllib.request.urlretrieve(SRC_URL, FULL_TTF)
 
     chars = set()
-    for path in glob.glob(os.path.join(ROOT, 'Assets/Scripts/**/*.cs'), recursive=True):
+    for path in glob.glob(os.path.join(ROOT, 'Assets/**/*.cs'), recursive=True):
         src = open(path, encoding='utf-8').read()
         for s in re.findall(r'"([^"]*[\u4e00-\u9fff][^"]*)"', src):
             chars |= set(s)
