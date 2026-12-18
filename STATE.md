@@ -138,3 +138,11 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - `TongLauApp._visImg`（鐵閘後面 Image，preserveAspect，`vh=1015*vk`、`vw=vh*906/1735`、top 222*vk、置中），顏色乘 0.74/0.78/0.84 融入夜景；Done 時 enabled=false
 - 開場：`BuildIntro()`（`_introOverlay`）— 忠伯立繪＋3 句楷體對白＋「撳一下 · 開始第 1 晚」；撳「應徵上班」→ 出 intro，一撳 → `ShowNight()`
 - 打包後 size 34057266（比之前大 3.4MB）
+
+
+## 對白語音（v0.21.0）
+- `tools/gen_voice.py`：macOS `say -v Sinji -r <rate>` → aiff → ffmpeg `asetrate=22050*pitch,aresample=44100,atempo=1/pitch` → 64k mono mp3 去 `Assets/Resources/Audio/`
+- 命名：`n{night}_{index}.mp3`（跟 night JSON 訪客次序）＋ `intro_1..3.mp3`；共 28 條（~790KB）
+- 角色 pitch/rate 表 `VOICE`（李伯 .80/150、馮生 .78/150、忠伯 .76/145、何婆婆 .86/145、周小妹妹 1.22/190 …）
+- Unity：`TongLauApp._voice`（AudioSource，Start 時 add）；`PlayVoice("n{n}_{index}")` 喺 `RefreshNight()`；報告／返回標題／Done 時 `StopVoice()`；開場 3 句一下一下播（`_introTaps`）
+- 未做：靜音掣、音量設定；WebGL 首次要用戶互動先出聲
