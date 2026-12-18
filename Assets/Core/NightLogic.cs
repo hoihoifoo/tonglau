@@ -36,6 +36,7 @@ namespace TongLau.Core
     {
         public int night;
         public bool isRaining;
+        public int nextRuleNight;
         public string[] rules;
         public ResidentRow[] residents;
         public VisitorRow[] visitors;

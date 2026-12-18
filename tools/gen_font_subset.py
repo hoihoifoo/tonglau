@@ -13,6 +13,9 @@ OUT_TTF = os.path.join(ROOT, 'Assets/Resources/Fonts/cjk_round.ttf')
 SERIF_URL = 'https://github.com/notofonts/noto-cjk/raw/main/Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Bold.otf'
 SERIF_SRC = '/tmp/NotoSerifTC-Bold.otf'
 SERIF_OUT = os.path.join(ROOT, 'Assets/Resources/Fonts/serif_bold.otf')
+KAI_URL = 'https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Medium.ttf'
+KAI_SRC = '/tmp/LXGWWenKaiTC-Medium.ttf'
+KAI_OUT = os.path.join(ROOT, 'Assets/Resources/Fonts/kai.ttf')
 
 
 def main():
@@ -62,6 +65,20 @@ def main():
         '--drop-tables+=DSIG',
     ])
     print('明體輸出', SERIF_OUT, os.path.getsize(SERIF_OUT), 'bytes')
+
+    # 手寫楷體（LXGW WenKai TC Medium，OFL）—— 守則紙用
+    if not os.path.exists(KAI_SRC):
+        print('下載 LXGW WenKai TC…')
+        urllib.request.urlretrieve(KAI_URL, KAI_SRC)
+    subset.main([
+        KAI_SRC,
+        f'--text-file={text_file}',
+        f'--output-file={KAI_OUT}',
+        '--no-hinting',
+        '--desubroutinize',
+        '--drop-tables+=DSIG',
+    ])
+    print('楷體輸出', KAI_OUT, os.path.getsize(KAI_OUT), 'bytes')
 
 
 if __name__ == '__main__':

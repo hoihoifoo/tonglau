@@ -36,6 +36,77 @@ public static class PanelUi
         get { if (_sans == null) _sans = UIKit.Font; return _sans; }
     }
 
+    static Font _kai;
+    public static Font Kai
+    {
+        get
+        {
+            if (_kai == null)
+            {
+                _kai = Resources.Load<Font>("Fonts/kai");
+                if (_kai == null) _kai = Serif;
+            }
+            return _kai;
+        }
+    }
+
+    /// <summary>虛線（橫）。</summary>
+    static void Dashed(Transform c, float x, float y, float w, Color col)
+    {
+        for (float dx = 0; dx < w; dx += 26f)
+            Box(c, x + dx, y, Mathf.Min(14f, w - dx), 3f, col, 0, "Dash");
+    }
+
+    /// <summary>支援 **高亮**（紅字＋底線）嘅段落排版，自動換行。回傳總高。</summary>
+    static float RichParagraph(Transform c, float x, float y, float maxW, string text, int size, Color ink, Color hi, Font font)
+    {
+        var chars = new List<char>();
+        var his = new List<bool>();
+        bool hl = false;
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (i + 1 < text.Length && text[i] == '*' && text[i + 1] == '*') { hl = !hl; i++; continue; }
+            chars.Add(text[i]); his.Add(hl);
+        }
+
+        float lineH = size * 1.7f;
+        int n = chars.Count, pos = 0, line = 0;
+        while (pos < n)
+        {
+            float lx = 0f;
+            int start = pos;
+            while (pos < n)
+            {
+                if (chars[pos] == '\n') { pos++; break; }
+                float cw = chars[pos] < 128 ? size * 0.56f : size;
+                if (lx + cw > maxW) break;
+                lx += cw; pos++;
+            }
+
+            float lineTop = y + line * lineH;
+            int k = start;
+            float rx = 0f;
+            while (k < pos)
+            {
+                bool hh = his[k];
+                int s0 = k;
+                float w0 = 0f;
+                while (k < pos && his[k] == hh)
+                {
+                    w0 += chars[k] < 128 ? size * 0.56f : size;
+                    k++;
+                }
+                var sb = new System.Text.StringBuilder();
+                for (int q = s0; q < k; q++) sb.Append(chars[q]);
+                L(c, x + rx, lineTop, w0 + 6f, lineH, sb.ToString(), size, hh ? hi : ink, font);
+                if (hh) Box(c, x + rx, lineTop + size * 1.30f, w0, 4f, new Color(hi.r, hi.g, hi.b, 0.5f), 0, "Ul");
+                rx += w0;
+            }
+            line++;
+        }
+        return line * lineH;
+    }
+
     static Text L(Transform p, float x, float y, float w, float h, string t, int size, Color c,
                   Font f = null, TextAnchor a = TextAnchor.MiddleLeft, bool bold = false)
     {
@@ -329,29 +400,56 @@ public static class PanelUi
         return total + 70f;
     }
 
-    /// <summary>守則紙（同一套紙張風格）。</summary>
+    /// <summary>看更守則（跟 mockup：圈號、楷體手寫感、紅字重點＋底線、虛線分隔、簽名、下一晚預告）。</summary>
     public static float BuildRules(Transform parent, NightData data)
     {
         const float w = 968f;
         var c = UIKit.Place(parent, 56, 0, w, 10f, "RulesInner");
-        float y = Header(c, w, "忠伯 手寫 · 第 " + data.night + " 晚", "看更守則", "守則以忠伯手寫紙條形式出現", "內部", 0f);
+        float y = Header(c, w, "忠安樓 · 第 " + data.night + " 晚", "看更守則", "一定要跟，唔好問點解。", "必讀", 0f);
 
         var rules = data.rules;
+        float textX = 156f, rightEdge = 926f;
+        var inkBlue = new Color(0.133f, 0.196f, 0.290f);
+
         for (int i = 0; i < rules.Length; i++)
         {
-            float nx = 60f;
-            Box(c, nx, y + 6, 62, 62, new Color(0.235f, 0.157f, 0.078f, 0.55f), 31, "NoEdge");
-            Box(c, nx + 2, y + 8, 58, 58, new Color(0.914f, 0.863f, 0.737f, 0.8f), 29, "NoFill");
-            L(c, nx, y + 6, 62, 62, (i + 1).ToString(), 34, Ink, Serif, TextAnchor.MiddleCenter, true);
+            // 紅色圈號（轉 6°）
+            var num = UIKit.Rect(c, 54, y + 8, 78, 78, new Color(0, 0, 0, 0), "No" + i).rectTransform;
+            var ring = UIKit.Rect(num, 0, 0, 78, 78, Red, "Ring"); ring.sprite = UIKit.Circle();
+            var hole = UIKit.Rect(num, 5, 5, 68, 68, Paper1, "Hole"); hole.sprite = UIKit.Circle();
+            L(num, 0, 0, 78, 78, (i + 1).ToString(), 42, Red, Serif, TextAnchor.MiddleCenter, true);
+            num.localEulerAngles = new Vector3(0f, 0f, 6f);
 
-            int ln = Lines(rules[i], 740f, 36);
-            var t = L(c, 144f, y + 4, 760f, 52f * ln, rules[i], 36, Ink);
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.lineSpacing = 1.2f;
-            y += 52f * ln + 44f;
+            float th = RichParagraph(c, textX, y + 2, rightEdge - textX, rules[i], 40, inkBlue, Red, Kai);
+            y += Mathf.Max(th, 104f) + 22f;
+
+            if (i < rules.Length - 1)
+            {
+                Dashed(c, 54, y + 8, 872, Rule);
+                y += 34f;
+            }
         }
 
-        float total = y + 24f;
+        // 下一晚預告
+        if (data.nextRuleNight > data.night)
+        {
+            y += 4f;
+            var num = UIKit.Rect(c, 54, y + 8, 78, 78, new Color(0, 0, 0, 0), "NoNext").rectTransform;
+            var ring = UIKit.Rect(num, 0, 0, 78, 78, Ink3, "Ring"); ring.sprite = UIKit.Circle();
+            var hole = UIKit.Rect(num, 5, 5, 68, 68, Paper1, "Hole"); hole.sprite = UIKit.Circle();
+            L(num, 0, 0, 78, 78, "?", 42, Ink3, Serif, TextAnchor.MiddleCenter, true);
+            L(c, textX, y + 2, rightEdge - textX, 104, "第 " + data.nextRuleNight + " 晚會有新守則", 38, Ink3);
+            y += 118f;
+        }
+
+        // 簽名
+        y += 30f;
+        L(c, 400, y, 524, 62, "—— 忠伯", 44, inkBlue, Kai, TextAnchor.MiddleRight, true);
+        y += 56f;
+        L(c, 300, y, 624, 44, "壓喺抽屜底嘅手寫紙條", 28, Ink3, null, TextAnchor.MiddleRight);
+        y += 60f;
+
+        float total = y + 20f;
         PaperBehind(parent, c, total);
         return total + 70f;
     }
