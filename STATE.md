@@ -3,7 +3,7 @@
 > 新 session 開頭：讀 `~/Projects/GAMES.md` → 讀呢個檔 → `skill_view("casual-game-core")`。
 
 ## 線上版本
-- 未上線（**v0.12.0**：第 1 晚可玩 — Core 判定＋登記簿／守則面板＋夜更報告）
+- 未上線（**v0.13.0**：第 1 晚可玩＋登記簿／夜更報告面板執靚，跟用戶 HTML mockup）
 - 目標：GitHub Pages + itch.io，只出 **WebGL**
 
 ## 遊戲是什麼
@@ -50,6 +50,14 @@
   工具列：登記簿／守則可開（面板，撳任意位收）、手電筒／對講機灰掉（第 2／3 晚先有）
 - 驗證：`NightCheck.Run` → `NIGHTCHECK=OK`（correct (3,100) / allOpen (1,100) / allDeny (3,40)）
   截圖 `/tmp/tonglau_n1.png`、`_panel_book.png`、`_panel_rules.png`、`_report.png`
+
+## 面板執靚（v0.13，跟 `~/Projects/TongLau/docs` 冇，mockup 在用戶 zip `唐樓管理員_UI執靚`：panels.css / panels.js）
+- `Assets/Scripts/PanelUi.cs`：`BuildRegister()`、`BuildReport()`（紙張 `#e9dcbc`、明體標題 `Fonts/serif_bold.otf`、
+  紅色印章旋轉 8°、單位方格、特徵 chips、時間 pill、時間軸、安全度圓點、信任條、三格統計、兩掣）
+- 字型：`tools/gen_font_subset.py` 現在同時出 `cjk_round.ttf`＋`serif_bold.otf`（Noto Serif TC Bold，OFL）
+- Core：`NightState.Events`（`ReportEvent{time,type,who,text,why}`，type = ok/block/wrong-in/wrong-out）；
+  `VisitorRow` 加 `why`、`okText`、`wrongText`（舊 `result` 已移除）
+- 守則面板暫時仍然係簡單版（mockup 冇包守則）
 
 ## 下一步（MVP：第 1–3 晚）
 1. ~~Core 資料模型~~ ✅ 2. ~~第 1 晚劇本＋夜更報告~~ ✅
