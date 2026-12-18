@@ -121,31 +121,150 @@ public class TongLauApp : MonoBehaviour
     }
 
     // ---------- 標題畫面 ----------
+    /// <summary>旋轉容器：以 (cx, cy) 為中心（由左上角計），轉 angle 度（正 = 逆時針）。</summary>
+    RectTransform RotBox(Transform parent, float cx, float cy, float w, float h, float angle)
+    {
+        var rt = UIKit.Place(parent, 0, 0, w, h, "Rot");
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(cx, -cy);
+        rt.localEulerAngles = new Vector3(0f, 0f, angle);
+        return rt;
+    }
+
+    static void DashedLine(Transform t, float x, float y, float w, Color c)
+    {
+        for (float dx = 0; dx < w; dx += 26f)
+            UIKit.Rect(t, x + dx, y, Mathf.Min(14f, w - dx), 3f, c, "Dash");
+    }
+
+    // ---------- 標題畫面：招聘街招（跟 mockup title.html） ----------
     void BuildTitle()
     {
         _titleScreen = UIKit.Place(_root, 0, 0, DesignW, _H, "TitleScreen");
-        float dy = (_H - DesignH) * 0.5f;      // 高機（19.5:9）內容垂直置中
 
-        var hall = UIKit.Rect(_titleScreen, 0, 0, DesignW, _H + 1200f, Color.white, "TitleBg");
-        hall.preserveAspect = false;
-        var hallSpr = LoadSprite("theme/bg_gate");
-        if (hallSpr != null) { hall.sprite = hallSpr; hall.color = new Color(0.55f, 0.55f, 0.55f); }
-        else hall.color = new Color(0.07f, 0.06f, 0.05f);
+        // 背景：後巷暗圖（title_bg）+ 暗罩
+        var bg = UIKit.Rect(_titleScreen, 0, 0, DesignW, _H, new Color(0.05f, 0.06f, 0.07f), "TitleBg");
+        var bgSpr = LoadSprite("theme/title_bg");
+        if (bgSpr != null)
+        {
+            bg.sprite = bgSpr;
+            bg.color = new Color(0.80f, 0.80f, 0.82f);
+        }
+        UIKit.Rect(_titleScreen, 0, 0, DesignW, _H * 0.45f, new Color(0f, 0f, 0f, 0.18f), "VeilTop");
+        UIKit.Rect(_titleScreen, 0, _H * 0.45f, DesignW, _H * 0.55f, new Color(0f, 0f, 0f, 0.42f), "VeilBot");
 
-        var veil = UIKit.Rect(_titleScreen, 0, 0, DesignW, _H, new Color(0.03f, 0.03f, 0.04f, 0.58f), "Veil");
+        var inkDark = new Color(0.122f, 0.094f, 0.071f);   // #1f1812
+        var red = new Color(0.639f, 0.149f, 0.114f);       // #a3261d
+        var org = new Color(0.357f, 0.290f, 0.212f);       // #5b4a36
+        var paper = new Color(0.929f, 0.894f, 0.776f);     // #efe4c6 → #dccb9f 平均
 
-        UIKit.Label(_titleScreen, 0, 470 + dy, DesignW, 160, "唐樓管理員", 116, Paper).fontStyle = FontStyle.Bold;
-        UIKit.Label(_titleScreen, 0, 650 + dy, DesignW, 60, "TONG LAU KEEPER", 34, new Color(0.78f, 0.72f, 0.60f));
+        // 整體垂直置中：內容高 ~1700
+        float blockH = 1700f;
+        float top = Mathf.Max(60f, (_H - blockH) * 0.5f);
 
-        UIKit.Label(_titleScreen, 80, 800 + dy, DesignW - 160, 150,
-            "油麻地忠安樓 · 夜更 11:00pm – 5:00am\n有人撳門鐘，你要決定：佢真係住喺度？", 36,
-            new Color(0.86f, 0.82f, 0.74f));
+        // 街招（轉 1.6°）
+        const float pw = 940f;
+        float cx = DesignW * 0.5f, cy = top + 660f;
+        var ad = RotBox(_titleScreen, cx, cy, pw, 1320f, 1.6f);
 
-        var btn = UIKit.Rect(_titleScreen, 190, 1150 + dy, 700, 190, Paper, "StartBtn");
+        // 紙（紙身 + 撕紙邊條）
+        UIKit.Rect(ad, 0, 0, pw, 1110f, new Color(0.914f, 0.871f, 0.741f), "AdPaper");
+        UIKit.Rect(ad, 0, 1110f, pw, 3f, new Color(0.45f, 0.33f, 0.18f, 0.35f), "AdTearLine");
+
+        // 膠紙（左上、右上）
+        var tapeCol = new Color(0.902f, 0.863f, 0.706f, 0.55f);
+        var t1 = UIKit.Rect(ad, 0, 0, 210f, 64f, tapeCol, "TapeL");
+        t1.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        t1.rectTransform.anchoredPosition = new Vector2(40f, -48f);
+        t1.rectTransform.localEulerAngles = new Vector3(0f, 0f, 38f);
+        var t2 = UIKit.Rect(ad, 0, 0, 210f, 64f, tapeCol, "TapeR");
+        t2.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        t2.rectTransform.anchoredPosition = new Vector2(pw - 40f, -48f);
+        t2.rectTransform.localEulerAngles = new Vector3(0f, 0f, -38f);
+
+        // 法團名
+        UIKit.Label(ad, 60, 46, pw - 120, 46, "油麻地忠安樓業主立案法團", 36, org);
+        UIKit.Rect(ad, 60, 104, pw - 120, 2, new Color(0.235f, 0.157f, 0.078f, 0.4f), "OrgRule");
+
+        // 誠聘（紅、明體大字）
+        var hire = UIKit.Label(ad, 0, 136, pw, 190, "誠 聘", 170, red, TextAnchor.MiddleCenter);
+        hire.font = PanelUi.Serif; hire.fontStyle = FontStyle.Bold;
+
+        // 急聘圓印（雙圈）
+        var stamp = RotBox(ad, pw - 140f, 210f, 170f, 170f, -14f);
+        var s1 = UIKit.Rect(stamp, 0, 0, 170, 170, red, "StampOuter"); s1.sprite = UIKit.Circle();
+        var s2 = UIKit.Rect(stamp, 6, 6, 158, 158, new Color(0.914f, 0.871f, 0.741f), "StampHole"); s2.sprite = UIKit.Circle();
+        var s3 = UIKit.Rect(stamp, 12, 12, 146, 146, red, "StampInner"); s3.sprite = UIKit.Circle();
+        var s4 = UIKit.Rect(stamp, 18, 18, 134, 134, new Color(0.914f, 0.871f, 0.741f), "StampHole2"); s4.sprite = UIKit.Circle();
+        var st = UIKit.Label(stamp, 0, 0, 170, 170, "急聘", 56, red, TextAnchor.MiddleCenter);
+        st.font = PanelUi.Serif; st.fontStyle = FontStyle.Bold;
+
+        // 唐樓管理員
+        var job = UIKit.Label(ad, 0, 330, pw, 150, "唐樓管理員", 118, inkDark, TextAnchor.MiddleCenter);
+        job.font = PanelUi.Serif; job.fontStyle = FontStyle.Bold;
+
+        // 夜更　一名（框）
+        float cw = 300f;
+        var countBox = UIKit.Rect(ad, (pw - cw) * 0.5f, 496, cw, 74, new Color(0, 0, 0, 0), "CountBox");
+        var cb = UIKit.Rect(countBox.transform, 0, 0, cw, 74, inkDark, "CB");
+        cb.sprite = StyleKit.Round(6); cb.type = Image.Type.Sliced;
+        var cbIn = UIKit.Rect(countBox.transform, 3, 3, cw - 6, 68, new Color(0.914f, 0.871f, 0.741f), "CBIn");
+        cbIn.sprite = StyleKit.Round(4); cbIn.type = Image.Type.Sliced;
+        UIKit.Label(countBox.transform, 0, 0, cw, 74, "夜更　一名", 40, inkDark).fontStyle = FontStyle.Bold;
+
+        // 表格
+        float ty = 606f;
+        UIKit.Rect(ad, 56, ty, pw - 112, 4, inkDark, "TblTop");
+        string[,] rows = {
+            { "時間", "11:00pm – 5:00am，即日上班" },
+            { "職責", "有人撳門鐘，你決定開唔開" },
+            { "要求", "膽大心細，記性好，<color=#a3261d><b>唔好問點解</b></color>" },
+            { "待遇", "日薪現金，包宵夜" },
+        };
+        for (int i = 0; i < 4; i++)
+        {
+            float ry = ty + 14 + i * 96f;
+            var dt = UIKit.Label(ad, 60, ry, 130, 84, rows[i, 0], 42, red, TextAnchor.MiddleLeft);
+            dt.font = PanelUi.Serif; dt.fontStyle = FontStyle.Bold;
+            var dd = UIKit.Label(ad, 200, ry, pw - 270, 84, rows[i, 1], 42, inkDark, TextAnchor.MiddleLeft);
+            dd.supportRichText = true;
+            if (i < 3) DashedLine(ad, 60, ry + 90, pw - 120, new Color(0.235f, 0.157f, 0.078f, 0.35f));
+        }
+        UIKit.Rect(ad, 56, ty + 4 * 96f + 2, pw - 112, 4, inkDark, "TblBottom");
+
+        // 註
+        var note = UIKit.Label(ad, 0, ty + 4 * 96f + 26, pw, 54,
+            "＊前任看更忠伯已離職，<color=#a3261d><b>原因不明</b></color>。", 36, new Color(0.42f, 0.298f, 0.212f));
+        note.supportRichText = true;
+
+        // 撕紙邊（7 條，其中 2 條被撕短）
+        float stripY = 1113f, sw = pw / 7f;
+        bool[] torn = { false, true, false, false, true, false, false };
+        for (int i = 0; i < 7; i++)
+        {
+            float h = torn[i] ? 54f : 210f;
+            var sp = UIKit.Rect(ad, i * sw, stripY, sw - 2f, h, new Color(0.871f, 0.812f, 0.647f), "Strip" + i);
+            UIKit.Rect(ad, i * sw + sw - 2f, stripY, 2f, 210f, new Color(0.235f, 0.157f, 0.078f, 0.25f), "StripDiv" + i);
+            if (!torn[i])
+            {
+                var vt = UIKit.Label(sp.transform, 0, 14, sw - 2f, 180, "管\n理\n處\n\n急", 30, new Color(0.227f, 0.176f, 0.125f), TextAnchor.UpperCenter);
+                vt.lineSpacing = 0.95f;
+            }
+        }
+
+        // 應徵上班（綠掣）
+        float by = top + 1380f;
+        var btn = UIKit.Rect(_titleScreen, 70, by, 940, 220, new Color(0.20f, 0.38f, 0.26f), "StartBtn");
         _startBtn = btn.rectTransform;
-        btn.sprite = StyleKit.Round(42); btn.type = Image.Type.Sliced;
-        UIKit.Label(btn.transform, 0, 0, 700, 190, "開 始 夜 更", 72, Ink).fontStyle = FontStyle.Bold;
-        UIKit.Label(_titleScreen, 0, 1400 + dy, DesignW, 60, "v0.8 · 測試版", 30, new Color(0.62f, 0.58f, 0.50f));
+        btn.sprite = StyleKit.Round(24); btn.type = Image.Type.Sliced;
+        var shadow = UIKit.Rect(_titleScreen, 70, by + 14, 940, 220, new Color(0.05f, 0.10f, 0.07f, 0.9f), "BtnShadow");
+        shadow.sprite = StyleKit.Round(24); shadow.type = Image.Type.Sliced;
+        shadow.transform.SetSiblingIndex(btn.transform.GetSiblingIndex());
+        var bl = UIKit.Label(btn.transform, 0, 24, 940, 110, "應 徵 上 班", 74, new Color(0.953f, 0.914f, 0.800f), TextAnchor.MiddleCenter);
+        bl.font = PanelUi.Serif; bl.fontStyle = FontStyle.Bold;
+        UIKit.Label(btn.transform, 0, 136, 940, 50, "開始第 1 晚夜更", 34, new Color(0.953f, 0.914f, 0.800f, 0.78f), TextAnchor.MiddleCenter);
+
+        UIKit.Label(_titleScreen, 0, by + 250, DesignW, 50, "v0.16 · 測試版", 28, new Color(0.94f, 0.90f, 0.80f, 0.55f));
     }
 
     // ---------- 夜更畫面 ----------
