@@ -25,8 +25,9 @@ VOICE = {
 }
 DEFAULT = (1.0, 175)
 
-# 已由用戶錄音取代嘅角色：唔好覆蓋佢哋嘅檔（n1_0 / n2_3 / n3_1 係 阿 Ken）
+# 已由用戶錄音取代：tools/manual_voice.json（clip 名），另外成個角色跳過
 HAND_MADE = {"阿 Ken", "忠伯"}
+MANUAL_FILE = os.path.join(ROOT, "tools", "manual_voice.json")
 
 # 忠伯聲由用戶錄音提供：intro_12.mp3（頭兩句一齊）+ intro_3.mp3（最後一句）
 INTRO = []
@@ -51,6 +52,9 @@ def synth(out_name, who, text):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    manual = set()
+    if os.path.exists(MANUAL_FILE):
+        manual = set(json.load(open(MANUAL_FILE, encoding="utf-8")))
     made = 0
     for jf in sorted(glob.glob(os.path.join(ROOT, "Assets", "Resources", "night*.json"))):
         d = json.load(open(jf, encoding="utf-8"))
@@ -58,7 +62,10 @@ def main():
         for i, v in enumerate(d["visitors"]):
             if v["name"] in HAND_MADE:
                 continue
-            if synth("n%d_%d" % (n, i), v["name"], v["line"]):
+            cname = "n%d_%d" % (n, i)
+            if cname in manual:
+                continue
+            if synth(cname, v["name"], v["line"]):
                 made += 1
     for name, who, text in INTRO:
         if synth(name, who, text):

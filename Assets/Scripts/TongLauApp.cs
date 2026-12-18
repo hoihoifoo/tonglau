@@ -45,6 +45,10 @@ public class TongLauApp : MonoBehaviour
     Text _introPlayHint;
     AudioSource _voice;
     int _voiceToken;
+    bool _muted;
+    RectTransform _muteBtn;
+    Image _muteBar;
+    Text _muteLabel;
     readonly List<Text> _introLines = new List<Text>();
     int _introTaps;
     float _contentH, _scrollY, _viewH, _pressScroll;
@@ -372,6 +376,18 @@ public class TongLauApp : MonoBehaviour
         _timeFill = UIKit.Rect(barBg.transform, 0, 0, 90, 26, Amber, "TimeFill");
         _timeFill.sprite = StyleKit.Round(13); _timeFill.type = Image.Type.Sliced;
 
+        // 靜音掣（頂欄下面、右上角）
+        var mb = UIKit.Rect(_nightScreen, DesignW - 112, TopH + 18, 88, 88, new Color(0.04f, 0.04f, 0.05f, 0.72f), "MuteBtn");
+        mb.sprite = UIKit.Circle();
+        _muteBtn = mb.rectTransform;
+        _muteLabel = UIKit.Label(mb.transform, 0, 0, 88, 88, "聲", 40, new Color(0.92f, 0.88f, 0.78f), TextAnchor.MiddleCenter);
+        _muteLabel.fontStyle = FontStyle.Bold;
+        var mbar = UIKit.Rect(mb.transform, 0, 0, 72, 8, new Color(0.78f, 0.22f, 0.18f), "MuteBar");
+        mbar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        mbar.rectTransform.anchoredPosition = new Vector2(44f, -44f);
+        mbar.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+        _muteBar = mbar;
+
         // 工具列：4 個格（新圖已包含金棕邊框＋深色底，整格就用晒張圖；冇圖才畫框）
         var tools = new[] { "登記簿", "守則", "手電筒", "對講機" };
         var keys = new[] { "theme/tool_book", "theme/tool_rules", "theme/tool_torch", "theme/tool_intercom" };
@@ -427,9 +443,12 @@ public class TongLauApp : MonoBehaviour
         _voice.loop = false;
         _voice.volume = 0.95f;
         _voice.spatialBlend = 0f;
+        _muted = PlayerPrefs.GetInt("tl_muted", 0) == 1;
+        AudioListener.volume = _muted ? 0f : 1f;
         // WebGL 解碼係 async：唔預先 load，第一次撳可能冇聲（尤其 intro_12）
         var allClips = Resources.LoadAll<AudioClip>("Audio");
         for (int i = 0; i < allClips.Length; i++) allClips[i].LoadAudioData();
+        ApplyMute();
     }
 
     // ---------- 面板（登記簿／守則）同夜更報告：可上下捲動 + 右上角 ✕ ----------
@@ -828,6 +847,14 @@ public class TongLauApp : MonoBehaviour
             return;
         }
 
+        // 靜音掣
+        if (_muteBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_muteBtn, p, null))
+        {
+            _muted = !_muted;
+            ApplyMute();
+            return;
+        }
+
         // 工具列
         for (int i = 0; i < _toolRects.Count; i++)
         {
@@ -910,6 +937,16 @@ public class TongLauApp : MonoBehaviour
         yield return new WaitForSecondsRealtime(sec);
         if (token != _voiceToken) yield break;
         PlayVoice(clip);
+    }
+
+    void ApplyMute()
+    {
+        AudioListener.volume = _muted ? 0f : 1f;
+        PlayerPrefs.SetInt("tl_muted", _muted ? 1 : 0);
+        PlayerPrefs.Save();
+        if (_muteBar != null) _muteBar.gameObject.SetActive(_muted);
+        if (_muteLabel != null) _muteLabel.text = _muted ? "靜" : "聲";
+        if (_muted) StopVoice();
     }
 
     void StopVoice()
