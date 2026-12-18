@@ -48,6 +48,9 @@ public static class ProjectSetup
 
     public static void BuildWebGL()
     {
+        PlayerSettings.productName = "唐樓管理員";
+        PlayerSettings.bundleVersion = System.Environment.GetEnvironmentVariable("TL_VERSION") ?? "0.19.2";
+        PlayerSettings.companyName = "HoiHoi";
         PlayerSettings.defaultWebScreenWidth = 720;
         PlayerSettings.defaultWebScreenHeight = 1280;
 
