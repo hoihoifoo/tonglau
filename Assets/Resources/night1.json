@@ -1,0 +1,29 @@
+{
+  "night": 1,
+  "isRaining": false,
+  "rules": [
+    "只可以畀登記簿上嘅住客，或者「今晚訪客通知」上嘅人入嚟。",
+    "1B 同 7B 冇人住。任何人話住呢兩個單位，唔好開。",
+    "何婆婆夜晚唔會落樓。如果見到佢喺閘外，唔好開，唔好應佢。",
+    "小朋友夜晚自己返嚟，一定唔開。"
+  ],
+  "residents": [
+    { "unit": "1A", "name": "李伯", "realName": "李志強", "job": "退休車衣師傅", "traits": "白背心、拖鞋、左手摺扇", "returnTime": "11:30pm 前", "note": "從來唔會夜過 12 點出街" },
+    { "unit": "1B", "name": "—", "realName": "—", "job": "—", "traits": "（空置）", "returnTime": "—", "note": "守則：話住 1B 唔好開" },
+    { "unit": "2A", "name": "陳生", "realName": "陳家明", "job": "的士司機", "traits": "灰色風褸、金色手錶（右手）", "returnTime": "2:00–3:00am", "note": "收工會帶杯凍檸茶" },
+    { "unit": "2A", "name": "陳太", "realName": "黃美玲", "job": "茶餐廳樓面", "traits": "紅色圍裙、黑色髮夾", "returnTime": "11:00–11:30pm", "note": "會講「唔該晒」" },
+    { "unit": "2B", "name": "阿 Ken", "realName": "張浩然", "job": "酒吧調酒師", "traits": "黑恤衫、左耳銀耳環", "returnTime": "3:00–4:00am", "note": "有時醉，但記得自己單位" },
+    { "unit": "4B", "name": "黃師奶", "realName": "黃淑芬", "job": "街市魚檔", "traits": "水靴、身上有魚腥味", "returnTime": "11:00pm 前", "note": "成日帶一袋魚" },
+    { "unit": "5B", "name": "梁太", "realName": "梁慧珍", "job": "家庭主婦", "traits": "卷髮、手抱白色唐狗「旺財」", "returnTime": "11:30pm 前", "note": "隻狗唔吠住客" },
+    { "unit": "6B", "name": "鄭小姐", "realName": "鄭詩琪", "job": "網店老闆", "traits": "長直髮、拎住紙箱", "returnTime": "1:00am 前", "note": "會叫你幫手簽收速遞" },
+    { "unit": "7B", "name": "—", "realName": "—", "job": "—", "traits": "（已封）", "returnTime": "—", "note": "守則：7B 已封，冇人住" }
+  ],
+  "visitors": [
+    { "hour": "11:20pm", "name": "阿 Ken", "unit": "2B", "line": "我係 2B 阿 Ken，今晚返早咗少少。", "anomaly": "", "result": "", "open": true, "progress": 0.05 },
+    { "hour": "11:45pm", "name": "李伯", "unit": "1A", "line": "後生仔，我係 1A 李伯，開閘啦。", "anomaly": "", "result": "", "open": true, "progress": 0.12 },
+    { "hour": "12:15am", "name": "黃師奶", "unit": "4B", "line": "我係 4B 黃師奶，今日啲魚好新鮮。", "anomaly": "", "result": "", "open": true, "progress": 0.22 },
+    { "hour": "12:50am", "name": "梁太", "unit": "5B", "line": "我係 5B 梁太，旺財今日好乖。", "anomaly": "", "result": "", "open": true, "progress": 0.32 },
+    { "hour": "01:40am", "name": "陳美玲", "unit": "2A", "line": "我係 2A 陳美玲，開門啦。", "anomaly": "B02 講錯名", "result": "真正嘅 2A 陳太（黃美玲）今朝返到，發現屋企有另一個「自己」。", "open": false, "progress": 0.55 },
+    { "hour": "02:30am", "name": "鄭小姐", "unit": "6A", "line": "我係 6A 鄭小姐，有速遞要簽收。", "anomaly": "B01 講錯單位", "result": "6B 鄭小姐話佢成晚冇出過街，速遞都唔係佢嗌嘅。", "open": false, "progress": 0.65 }
+  ]
+}

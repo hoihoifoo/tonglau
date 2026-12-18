@@ -22,6 +22,9 @@ def main():
         src = open(path, encoding='utf-8').read()
         for s in re.findall(r'"([^"]*[\u4e00-\u9fff][^"]*)"', src):
             chars |= set(s)
+    for jf in glob.glob(os.path.join(ROOT, 'Assets/Resources/**/*.json'), recursive=True):
+        txt = open(jf, encoding='utf-8').read()
+        chars |= set(c for c in txt if '\u4e00' <= c <= '\u9fff')
     for doc in glob.glob(os.path.join(ROOT, 'docs/*.md')):
         txt = open(doc, encoding='utf-8').read()
         chars |= set(c for c in txt if '\u4e00' <= c <= '\u9fff')
