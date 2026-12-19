@@ -214,3 +214,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 對白框放大到 238 高、字 34；訪客標籤移到右邊（避開貓）
 - 語音：重新生成 23 條（阿 Ken 舊錄音唔再對應新稿，已轉返 say；`manual_voice.json` 剩 intro_1..3）
 - 未做：每晩開場紙條、忠伯 A/B 選項、報告「選錯」句要等真實判錯先見到
+
+
+## 貓太郎姿勢（v0.24.1）
+- 13 張 pose：`art/cat_taro/`（原圖）→ `Assets/Resources/theme/catposes/c01..c13.png`（縮到 max 700px，CompressedHQ 匯入，包 38→47MB）
+- `TongLauApp.CatPose(n, hold)`：`_catImg`（CounterCat 子物件）、`_catHold` 防待機姿勢蓋過
+- 觸發：夜晚開場 05 揮手 1.7s；每個訪客 `CatIdleCycle {1,2,12,1,2,1,12,2,1,2}` 按 index 循環；忠伯劇情 02 側面；等 8 秒出 12 思考；決定後 錯→11 沮喪／啱→04 拍掌 1.5s；夜更報告 全對→09、有錯→11；結局 失守→11、天光→09
+- 未做：對白泡泡（doc 對白係貓太郎商店內容，唔啱唐樓）、`idle`/`shop` 等其他觸發
