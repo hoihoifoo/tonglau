@@ -45,6 +45,8 @@ public class TongLauApp : MonoBehaviour
     int _storyIdx;
     Image _sceneBg;
     Image _visImg;
+    Image _catImg;
+    float _catHold;
     RectTransform _introOverlay;
     Text _introPlayHint;
     AudioSource _voice;
@@ -358,6 +360,7 @@ public class TongLauApp : MonoBehaviour
             cat.sprite = catSpr;
             cat.preserveAspect = true;
             cat.color = new Color(0.95f, 0.93f, 0.88f, 1f);
+            _catImg = cat;
         }
 
         // 木枱面以下：深木底（用同一塊木紋壓暗）
@@ -539,6 +542,23 @@ public class TongLauApp : MonoBehaviour
         ov.gameObject.SetActive(false);
     }
 
+    /// <summary>貓太郎姿勢（01 正面、02 側面、04 拍掌、05 揮手、09 歡呼、10 驚慌、11 沮喪、12 思考）。</summary>
+    void CatPose(int n, float hold = 0f)
+    {
+        if (_catImg == null) return;
+        var spr = LoadSprite("theme/catposes/c" + n.ToString("00"));
+        if (spr != null) _catImg.sprite = spr;
+        if (hold > 0f) _catHold = Time.unscaledTime + hold;
+    }
+
+    static readonly int[] CatIdleCycle = { 1, 2, 12, 1, 2, 1, 12, 2, 1, 2 };
+
+    void CatIdle(int idx)
+    {
+        if (Time.unscaledTime < _catHold) return;
+        CatPose(CatIdleCycle[Mathf.Abs(idx) % CatIdleCycle.Length]);
+    }
+
     void ClearChildren(RectTransform parent)
     {
         for (int i = parent.childCount - 1; i >= 0; i--)
@@ -588,6 +608,7 @@ public class TongLauApp : MonoBehaviour
         if (_reportOverlay != null) _reportOverlay.gameObject.SetActive(false);
         // 第 2 晚背景圖已經落緊雨，唔使再用 overlay 雨線（保持 false）
         if (_rainRoot != null) _rainRoot.gameObject.SetActive(false);
+        CatPose(5, 1.7f);          // 夜晚開始：揮手招呼
         if (_sceneBg != null)
         {
             // 每晩背景：1 = 乾、2 = 落雨、3 = 霧（之後嘅晚預設用乾版）
@@ -634,6 +655,7 @@ public class TongLauApp : MonoBehaviour
         if (v.story)
         {
             _storyIdx = 0;
+            if (Time.unscaledTime >= _catHold) CatPose(2);      // 忠伯出現：側面望住閘
             _clockLabel.text = v.hour;
             _visitorLabel.text = "忠伯";
             _dialogue.text = v.storyLines[0];
@@ -659,6 +681,7 @@ public class TongLauApp : MonoBehaviour
         }
 
         PlayVoice("n" + _ns.Data.night + "_" + _ns.Index);
+        CatIdle(_ns.Index);
         _timeFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(18f, 180f * v.progress), 26f);
     }
 
@@ -729,6 +752,7 @@ public class TongLauApp : MonoBehaviour
     void ShowEnding(int mode)
     {
         _endingMode = mode;
+        CatPose(mode == 1 ? 11 : 9, 5f);
         ClearChildren(_reportContent);
         RectTransform l, r;
         string[] lines;
@@ -769,6 +793,10 @@ public class TongLauApp : MonoBehaviour
     void ShowReport()
     {
         _endingMode = 0;
+        bool allRight = _ns.Events.Count > 0;
+        for (int i = 0; i < _ns.Events.Count; i++)
+            if (_ns.Events[i].type == "wrong-in" || _ns.Events[i].type == "wrong-out") { allRight = false; break; }
+        CatPose(allRight ? 9 : 11, 3f);
         ClearChildren(_reportContent);
         RectTransform back, next;
         float h = PanelUi.BuildReport(_reportContent, _ns, out back, out next);
@@ -817,6 +845,7 @@ public class TongLauApp : MonoBehaviour
             {
                 _urged = true;
                 _dialogue.text = _ns.Current.urge;
+                CatPose(12, 2.2f);
             }
         }
 
@@ -957,6 +986,9 @@ public class TongLauApp : MonoBehaviour
         var v = _ns.Current;
         if (v == null) return;
         string react = open ? v.onOpen : v.onDeny;
+        bool anomalous = !string.IsNullOrEmpty(v.anomaly);
+        bool wrong = open ? anomalous : !anomalous;
+        CatPose(wrong ? 11 : 4, 1.5f);        // 錯 → 沮喪；啱 → 拍掌
         _ns.Decide(open);
         StopVoice();
         if (!string.IsNullOrEmpty(react))
