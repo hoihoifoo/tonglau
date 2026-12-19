@@ -21,15 +21,15 @@ public static class NightCheck
         // ---- 1) Core 邏輯 ----
         var ta = Resources.Load<TextAsset>("night1");
         var data = JsonUtility.FromJson<NightData>(ta.text);
-        bool ok = data != null && data.visitors.Length == 8 && data.rules.Length == 4;
+        bool ok = data != null && data.visitors.Length == 6 && data.rules.Length == 4;
 
         var correct = new NightState(data);
         while (!correct.Done) correct.Decide(correct.Current.open);
-        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Events.Count == 8;
+        bool correctOk = correct.Safety == 3 && correct.Trust == 100 && correct.Events.Count == 6;
 
         var allOpen = new NightState(data);
         while (!allOpen.Done) allOpen.Decide(true);
-        bool openOk = allOpen.Safety == 0 && allOpen.Trust == 100;
+        bool openOk = allOpen.Safety == 1 && allOpen.Trust == 100;
 
         var allDeny = new NightState(data);
         while (!allDeny.Done) allDeny.Decide(false);
@@ -43,7 +43,12 @@ public static class NightCheck
             if (ta2 == null) { n23 = false; continue; }
             var d2 = JsonUtility.FromJson<NightData>(ta2.text);
             var st2 = new NightState(d2);
-            while (!st2.Done) st2.Decide(st2.Current.open);
+            while (!st2.Done)
+            {
+                if (st2.Current.story) { st2.SkipStory(); continue; }
+                st2.Decide(st2.Current.open);
+            }
+            if (nn == 3 && d2.visitors[9].story) Debug.Log("NIGHTCHECK story last=" + d2.visitors[9].story + " lines=" + d2.visitors[9].storyLines.Length);
             Debug.Log($"NIGHTCHECK night{nn} visitors={d2.visitors.Length} rules={d2.rules.Length} safety={st2.Safety} trust={st2.Trust} events={st2.Events.Count}");
             if (st2.Safety != 3 || st2.Trust != 100) n23 = false;
         }

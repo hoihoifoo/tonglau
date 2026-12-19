@@ -37,6 +37,7 @@ def main():
         txt = open(doc, encoding='utf-8').read()
         chars |= set(c for c in txt if '\u4e00' <= c <= '\u9fff')
     chars |= set(chr(c) for c in range(32, 127))
+    chars |= {'\u00a0'}
     chars |= set('（）！？…，。：、＋－「」·✕')
 
     text_file = '/tmp/tl_chars.txt'

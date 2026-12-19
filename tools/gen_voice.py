@@ -26,7 +26,7 @@ VOICE = {
 DEFAULT = (1.0, 175)
 
 # 已由用戶錄音取代：tools/manual_voice.json（clip 名），另外成個角色跳過
-HAND_MADE = {"阿 Ken", "忠伯"}
+HAND_MADE = {"忠伯"}
 MANUAL_FILE = os.path.join(ROOT, "tools", "manual_voice.json")
 
 # 忠伯聲由用戶錄音提供：intro_12.mp3（頭兩句一齊）+ intro_3.mp3（最後一句）

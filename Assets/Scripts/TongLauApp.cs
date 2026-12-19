@@ -39,6 +39,10 @@ public class TongLauApp : MonoBehaviour
     RectTransform _vp, _scrollContent;
     RectTransform _rainRoot;
     int _endingMode;   // 0 = 夜更報告，1 = 失守，2 = 完
+    float _react;      // 反應句倒數（秒）
+    float _idle;       // 訪客出現後過咗幾耐（催促用）
+    bool _urged;
+    int _storyIdx;
     Image _sceneBg;
     Image _visImg;
     RectTransform _introOverlay;
@@ -362,11 +366,15 @@ public class TongLauApp : MonoBehaviour
         if (wSpr != null) { panel.sprite = wSpr; panel.color = new Color(0.55f, 0.50f, 0.45f); }
 
         // 對白（浮喺場景底部、枱面上方）
-        var box = UIKit.Rect(_nightScreen, 210, _counterY - 250f, DesignW - 250, 110, new Color(0.04f, 0.04f, 0.05f, 0.62f), "DialogueBox");
+        var box = UIKit.Rect(_nightScreen, 200, _counterY - 246f, DesignW - 230, 238, new Color(0.04f, 0.04f, 0.05f, 0.70f), "DialogueBox");
         box.sprite = StyleKit.Round(22); box.type = Image.Type.Sliced;
-        _dialogue = UIKit.Label(box.transform, 26, 0, DesignW - 300, 110, "", 42, Paper, TextAnchor.MiddleLeft);
+        _dialogue = UIKit.Label(box.transform, 28, 12, DesignW - 230 - 56, 212, "", 34, Paper, TextAnchor.UpperLeft);
         _dialogue.fontStyle = FontStyle.Bold;
-        _visitorLabel = UIKit.Label(_nightScreen, 214, _counterY - 310f, DesignW - 260, 56, "", 34, Amber, TextAnchor.MiddleLeft);
+        _dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
+        _dialogue.verticalOverflow = VerticalWrapMode.Overflow;
+        _dialogue.lineSpacing = 1.12f;
+        // 標籤放右邊（左邊俾貓太郎）
+        _visitorLabel = UIKit.Label(_nightScreen, 560, _counterY - 296f, 480, 46, "", 30, Amber, TextAnchor.MiddleLeft);
         _visitorLabel.fontStyle = FontStyle.Bold;
 
         // 頂欄（放最後，蓋住場景頂）
@@ -619,8 +627,26 @@ public class TongLauApp : MonoBehaviour
             return;
         }
 
+        _idle = 0f;
+        _urged = false;
+
+        // 劇情（忠伯）：冇開閘／唔開掣，撳畫面逐句讀
+        if (v.story)
+        {
+            _storyIdx = 0;
+            _clockLabel.text = v.hour;
+            _visitorLabel.text = "忠伯";
+            _dialogue.text = v.storyLines[0];
+            if (_openBtn != null) _openBtn.gameObject.SetActive(false);
+            if (_denyBtn != null) _denyBtn.gameObject.SetActive(false);
+            StopVoice();
+            return;
+        }
+        if (_openBtn != null) _openBtn.gameObject.SetActive(true);
+        if (_denyBtn != null) _denyBtn.gameObject.SetActive(true);
+
         _clockLabel.text = v.hour;
-        _dialogue.text = "「" + v.line + "」";
+        _dialogue.text = v.line;
         _visitorLabel.text = v.name + "　·　" + v.unit;
 
         if (_visImg != null)
@@ -657,9 +683,14 @@ public class TongLauApp : MonoBehaviour
         _ns.TorchUses--;
 
         var lines = new List<string>();
-        lines.Add(v.shadow ? "地下有佢個影，會跟住佢郁。" : "**地下冇影**——佢唔係人。");
-        if (_ns.Data.isRaining)
-            lines.Add(v.wet ? "佢件衫淋到濕晒。" : "雨咁大，佢**身上一滴水都冇**。");
+        if (!string.IsNullOrEmpty(v.torch))
+            lines.Add(v.torch);
+        else
+        {
+            lines.Add(v.shadow ? "地下有佢個影，會跟住佢郁。" : "**地下冇影**——佢唔係人。");
+            if (_ns.Data.isRaining)
+                lines.Add(v.wet ? "佢件衫淋到濕晒。" : "雨咁大，佢**身上一滴水都冇**。");
+        }
         lines.Add("仲可以用 " + _ns.TorchUses + " 次。");
 
         _panelOpen = true;
@@ -771,6 +802,24 @@ public class TongLauApp : MonoBehaviour
     // ---------- 輸入：用 RectTransformUtility hit-test（Overlay canvas 用 camera=null） ----------
     void Update()
     {
+        if (_react > 0f)
+        {
+            _react -= Time.unscaledDeltaTime;
+            if (_react <= 0f) RefreshNight();
+            return;
+        }
+
+        if (_ns != null && !_ns.Done && _ns.Current != null && !_ns.Current.story
+            && !(_panelOpen || (_reportOverlay != null && _reportOverlay.gameObject.activeSelf)))
+        {
+            _idle += Time.unscaledDeltaTime;
+            if (!_urged && _idle > 8f && !string.IsNullOrEmpty(_ns.Current.urge))
+            {
+                _urged = true;
+                _dialogue.text = _ns.Current.urge;
+            }
+        }
+
         bool repOpen = _reportOverlay != null && _reportOverlay.gameObject.activeSelf;
 
         // 面板／報告開住：✕ 收埋、上下拖捲、報告兩粒掣（每一格都要處理）
@@ -860,6 +909,23 @@ public class TongLauApp : MonoBehaviour
             return;
         }
 
+        // 劇情（忠伯）：撳畫面逐句
+        if (_ns != null && !_ns.Done && _ns.Current != null && _ns.Current.story)
+        {
+            var sv = _ns.Current;
+            _storyIdx++;
+            if (_storyIdx < sv.storyLines.Length)
+            {
+                _dialogue.text = sv.storyLines[_storyIdx];
+            }
+            else
+            {
+                _ns.SkipStory();
+                RefreshNight();
+            }
+            return;
+        }
+
         // 靜音掣
         if (_muteBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_muteBtn, p, null))
         {
@@ -880,14 +946,26 @@ public class TongLauApp : MonoBehaviour
 
         if (_ns == null || _ns.Done) return;
 
-        if (_openBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_openBtn, p, null))
+        if (_openBtn != null && _openBtn.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(_openBtn, p, null))
+            DecideWithReaction(true);
+        else if (_denyBtn != null && _denyBtn.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(_denyBtn, p, null))
+            DecideWithReaction(false);
+    }
+
+    void DecideWithReaction(bool open)
+    {
+        var v = _ns.Current;
+        if (v == null) return;
+        string react = open ? v.onOpen : v.onDeny;
+        _ns.Decide(open);
+        StopVoice();
+        if (!string.IsNullOrEmpty(react))
         {
-            _ns.Decide(true);
-            RefreshNight();
+            _dialogue.text = react;
+            _react = 1.4f;
         }
-        else if (_denyBtn != null && RectTransformUtility.RectangleContainsScreenPoint(_denyBtn, p, null))
+        else
         {
-            _ns.Decide(false);
             RefreshNight();
         }
     }

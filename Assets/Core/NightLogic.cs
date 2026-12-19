@@ -33,6 +33,15 @@ namespace TongLau.Core
         public bool wet;           // 落雨夜：身上濕唔濕
         public string intercom;    // 對講機上樓問到嘅嘢（可空）
         public string art;         // 立繪檔名（Resources/visitors/xxx）
+        public string urge;        // 8 秒未決定嘅催促句
+        public string onOpen;      // 開閘後反應
+        public string onDeny;      // 唔開後反應
+        public string torch;       // 手電筒照到嘅嘢（文字）
+        public string reportOk;    // 報告：揀啱
+        public string reportBad;   // 報告：揀錯
+        public bool story;         // 劇情（忠伯），冇得揀
+        public string[] storyLines;
+        public string choiceA, choiceB, replyA, replyB;
     }
 
     [Serializable]
@@ -93,6 +102,12 @@ namespace TongLau.Core
             }
         }
 
+        /// <summary>劇情訪客（忠伯）：唔計分，直接跳去下一位。</summary>
+        public void SkipStory()
+        {
+            if (Current != null && Current.story) Index++;
+        }
+
         /// <summary>玩家決定。即時唔公開結果，只記低，天光報告先講。</summary>
         public void Decide(bool open)
         {
@@ -107,25 +122,26 @@ namespace TongLau.Core
                 Safety = Math.Max(0, Safety - 1);
                 e.type = "wrong-in";
                 e.who = "「" + v.name + "」";
-                e.text = "你開咗閘畀佢。";
+                e.text = string.IsNullOrEmpty(v.reportBad) ? "你開咗閘畀佢。" : v.reportBad;
                 e.why = "破綻：" + v.why;
             }
             else if (!open && !anomalous)
             {
                 Trust = Math.Max(0, Trust - 15);
                 e.type = "wrong-out";
-                e.text = "投訴：" + (string.IsNullOrEmpty(v.wrongText) ? "做完成晚返到嚟，看更唔肯開門。" : v.wrongText);
+                e.text = string.IsNullOrEmpty(v.reportBad) ? "做完成晚返到嚟，看更唔肯開門。" : v.reportBad;
+                e.why = "";
             }
             else if (open)
             {
                 e.type = "ok";
-                e.text = string.IsNullOrEmpty(v.okText) ? "準時返到。" : v.okText;
+                e.text = string.IsNullOrEmpty(v.reportOk) ? "準時返到。" : v.reportOk;
             }
             else
             {
                 e.type = "block";
                 e.who = "「" + v.name + "」";
-                e.text = "你擋住咗佢。";
+                e.text = string.IsNullOrEmpty(v.reportOk) ? "你擋住咗佢。" : v.reportOk;
                 e.why = "破綻：" + v.why;
             }
 

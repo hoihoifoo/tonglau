@@ -144,7 +144,8 @@ public static class PanelUi
     static int Lines(string s, float width, int size)
     {
         if (string.IsNullOrEmpty(s)) return 1;
-        return Mathf.Max(1, Mathf.CeilToInt(W(s, size) / width));
+        // 預鬆一格：CJK 標點唔可以行頭，實際行數會比純字寬估算多
+        return Mathf.Max(1, Mathf.CeilToInt(W(s, size) / Mathf.Max(1f, width - size * 1.6f)));
     }
 
     /// <summary>喺內容後面補一張紙（連內框線）；呼叫前內容已經由 y=0 開始排好。</summary>
@@ -323,7 +324,8 @@ public static class PanelUi
             L(c, txtX, y + 6, bw, 68, badge, 36, new Color(0.97f, 0.97f, 0.95f), null, TextAnchor.MiddleCenter, true);
 
             float wx = txtX + bw + 20f;
-            L(c, wx, y + 8, rightEdge - wx, 64, e.who, 46, textCol, null, TextAnchor.MiddleLeft, true);
+            var whoT = L(c, wx, y + 8, rightEdge - wx, 64, e.who, 44, textCol, null, TextAnchor.MiddleLeft, true);
+            whoT.horizontalOverflow = HorizontalWrapMode.Overflow;
             float ry = y + 94f;
 
             int tln = Lines(e.text, maxW, 42);
