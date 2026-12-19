@@ -46,6 +46,8 @@ public class TongLauApp : MonoBehaviour
     Image _sceneBg;
     Image _visImg;
     Image _catImg;
+    Image _nameBg;
+    Image _nameEdge;
     float _catHold;
     RectTransform _introOverlay;
     Text _introPlayHint;
@@ -368,17 +370,27 @@ public class TongLauApp : MonoBehaviour
         var wSpr = LoadSprite("theme/wood_dark");
         if (wSpr != null) { panel.sprite = wSpr; panel.color = new Color(0.55f, 0.50f, 0.45f); }
 
-        // 對白（浮喺場景底部、枱面上方）
-        var box = UIKit.Rect(_nightScreen, 200, _counterY - 246f, DesignW - 230, 238, new Color(0.04f, 0.04f, 0.05f, 0.70f), "DialogueBox");
-        box.sprite = StyleKit.Round(22); box.type = Image.Type.Sliced;
-        _dialogue = UIKit.Label(box.transform, 28, 12, DesignW - 230 - 56, 212, "", 34, Paper, TextAnchor.UpperLeft);
+        // 對白框（跟 mockup：枱面右邊、深色圓角、金邊、名牌疊喺左上）
+        const float dlgX = 408f, dlgW = 636f, dlgH = 206f;
+        float dlgY = _counterY - dlgH - 2f;
+        var dlgEdge = UIKit.Rect(_nightScreen, dlgX - 3, dlgY - 3, dlgW + 6, dlgH + 6, new Color(0.62f, 0.46f, 0.22f, 0.55f), "DlgEdge");
+        dlgEdge.sprite = StyleKit.Round(28); dlgEdge.type = Image.Type.Sliced;
+        var box = UIKit.Rect(_nightScreen, dlgX, dlgY, dlgW, dlgH, new Color(0.055f, 0.045f, 0.04f, 0.96f), "DialogueBox");
+        box.sprite = StyleKit.Round(26); box.type = Image.Type.Sliced;
+        _dialogue = UIKit.Label(box.transform, 30, 22, dlgW - 60, dlgH - 40, "", 44, new Color(0.97f, 0.95f, 0.90f), TextAnchor.UpperLeft);
         _dialogue.fontStyle = FontStyle.Bold;
         _dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
         _dialogue.verticalOverflow = VerticalWrapMode.Overflow;
-        _dialogue.lineSpacing = 1.12f;
-        // 標籤放右邊（左邊俾貓太郎）
-        _visitorLabel = UIKit.Label(_nightScreen, 560, _counterY - 296f, 480, 46, "", 30, Amber, TextAnchor.MiddleLeft);
+        _dialogue.lineSpacing = 1.16f;
+
+        // 名牌：疊喺對白框左上角
+        var pillEdge = UIKit.Rect(_nightScreen, dlgX + 14, dlgY - 42, 320, 68, new Color(0.72f, 0.55f, 0.28f), "NameEdge");
+        pillEdge.sprite = StyleKit.Round(34); pillEdge.type = Image.Type.Sliced;
+        _nameBg = UIKit.Rect(pillEdge.transform, 3, 3, 314, 62, new Color(0.09f, 0.075f, 0.06f, 0.98f), "NameBg");
+        _nameBg.sprite = StyleKit.Round(31); _nameBg.type = Image.Type.Sliced;
+        _visitorLabel = UIKit.Label(_nameBg.transform, 0, 0, 314, 62, "", 38, new Color(0.95f, 0.72f, 0.30f), TextAnchor.MiddleCenter);
         _visitorLabel.fontStyle = FontStyle.Bold;
+        _nameEdge = pillEdge;
 
         // 頂欄（放最後，蓋住場景頂）
         UIKit.Rect(_nightScreen, 0, 0, DesignW, TopH, new Color(0.04f, 0.04f, 0.05f, 0.94f), "TopBar");
@@ -585,6 +597,19 @@ public class TongLauApp : MonoBehaviour
         if (_scrollContent != null) _scrollContent.anchoredPosition = new Vector2(0f, _scrollY);
     }
 
+    /// <summary>名牌文字 + 按字數自動拉闊（跟 mockup 金色膠囊）。</summary>
+    void SetNameTag(string txt)
+    {
+        if (_visitorLabel == null) return;
+        _visitorLabel.text = txt;
+        float w = Mathf.Clamp(_visitorLabel.preferredWidth + 52f, 150f, 420f);
+        float x = 422f;
+        if (_nameEdge != null) _nameEdge.rectTransform.anchoredPosition = new Vector2(x, _nameEdge.rectTransform.anchoredPosition.y);
+        if (_nameEdge != null) _nameEdge.rectTransform.sizeDelta = new Vector2(w + 6f, 68f);
+        if (_nameBg != null) _nameBg.rectTransform.sizeDelta = new Vector2(w, 62f);
+        if (_visitorLabel != null) _visitorLabel.rectTransform.sizeDelta = new Vector2(w, 62f);
+    }
+
     void ClosePanels()
     {
         _panelOpen = false;
@@ -657,7 +682,7 @@ public class TongLauApp : MonoBehaviour
             _storyIdx = 0;
             if (Time.unscaledTime >= _catHold) CatPose(2);      // 忠伯出現：側面望住閘
             _clockLabel.text = v.hour;
-            _visitorLabel.text = "忠伯";
+            SetNameTag("忠伯");
             _dialogue.text = v.storyLines[0];
             if (_openBtn != null) _openBtn.gameObject.SetActive(false);
             if (_denyBtn != null) _denyBtn.gameObject.SetActive(false);
@@ -669,7 +694,7 @@ public class TongLauApp : MonoBehaviour
 
         _clockLabel.text = v.hour;
         _dialogue.text = v.line;
-        _visitorLabel.text = v.name + "　·　" + v.unit;
+        SetNameTag(v.name + " · " + v.unit);
 
         if (_visImg != null)
         {
