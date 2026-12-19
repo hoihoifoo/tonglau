@@ -67,6 +67,11 @@ def main():
                 continue
             if synth(cname, v["name"], v["line"]):
                 made += 1
+            # 催（8 秒未決定）
+            uc = cname + "u"
+            if v.get("urge") and uc not in manual and v["name"] not in HAND_MADE:
+                if synth(uc, v["name"], v["urge"]):
+                    made += 1
     for name, who, text in INTRO:
         if synth(name, who, text):
             made += 1

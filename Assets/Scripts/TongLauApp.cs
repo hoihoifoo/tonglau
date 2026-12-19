@@ -871,6 +871,7 @@ public class TongLauApp : MonoBehaviour
                 _urged = true;
                 _dialogue.text = _ns.Current.urge;
                 CatPose(12, 2.2f);
+                PlayVoice("n" + _ns.Data.night + "_" + _ns.Index + "u");   // 催（真人／電腦聲）
             }
         }
 
