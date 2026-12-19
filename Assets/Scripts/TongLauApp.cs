@@ -343,6 +343,17 @@ public class TongLauApp : MonoBehaviour
         if (cSpr != null) { counter.sprite = cSpr; counter.color = Color.white; }
         else counter.color = new Color(0.20f, 0.13f, 0.08f);
 
+        // 貓太郎坐喺枱面（茶壺同電話之間）；座標跟 counter.png 1280 闊
+        var catSpr = LoadSprite("theme/cat_taro");
+        if (catSpr != null)
+        {
+            float kk = DesignW / 1280f;
+            var cat = UIKit.Rect(counter.transform, 238f * kk, 213f * kk, 253f * kk, 312f * kk, Color.white, "CounterCat");
+            cat.sprite = catSpr;
+            cat.preserveAspect = true;
+            cat.color = new Color(0.95f, 0.93f, 0.88f, 1f);
+        }
+
         // 木枱面以下：深木底（用同一塊木紋壓暗）
         var panel = UIKit.Rect(_nightScreen, 0, _panelY, DesignW, _H - _panelY, new Color(0.10f, 0.07f, 0.05f), "WoodPanel");
         var wSpr = LoadSprite("theme/wood_dark");

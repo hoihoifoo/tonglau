@@ -194,3 +194,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - 真人錄音：`python3 tools/add_voice.py <file> <clip> [--line "..."] [--night N]` → 轉 64k mono mp3、寫入 `tools/manual_voice.json`；`gen_voice.py --force` 會跳過 manual 名（同 HAND_MADE 角色）
 - clip 名：`n{晚}_{次序}`（次序 0-based，跟 night{n}.json visitors）、`intro_1..3`
 - 角色 → clip：李伯 n1_1,n2_1,n3_0｜黃師奶 n1_2,n2_2,n3_2｜梁太 n1_3,n2_5,n3_3,n3_5｜周小妹妹 n1_4｜陳美玲 n1_5｜何婆婆 n1_6｜鄭小姐 n1_7,n3_7｜陳太 n2_0,n3_4｜陳生 n2_4,n2_7｜林小姐 n2_6,n3_8｜馮生 n3_6｜阿 Ken n1_0,n2_3,n3_1（已錄）｜忠伯 intro_1..3（已錄）
+
+
+## 貓太郎坐枱（v0.22.1）
+- `art/cat_taro_design.jpg`（1221×1280 白底）→ `tools/make_cat.py` 由邊界 flood fill 去白底、trim → `Assets/Resources/theme/cat_taro.png`(988×1215, 透明)
+- App：counter 加子物件 `CounterCat`，座標用 counter.png 1280 闊做基準：x=238, y=213, w=253, h=312（× DesignW/1280）；color (0.95,0.93,0.88)
+- 位置：暖水壺同電話之間，坐喺枱面線（y≈0.705 高）
+- ⚠️ `theme/btn_open.png` 圖片上嘅字係「開聞」（應為「開閘」）— 等用戶決定改唔改
