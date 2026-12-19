@@ -349,8 +349,8 @@ public class TongLauApp : MonoBehaviour
         {
             float kk = DesignW / 1280f;
             // 大 50%（253×312 → 380×468），底邊基準放大；再向下移 100% 身高（312）
-            // 再大 20%（380×468 → 456×562）＋向上移 20% 身高（底邊 698 → 586）
-            var cat = UIKit.Rect(counter.transform, 102f * kk, 24f * kk, 456f * kk, 562f * kk, Color.white, "CounterCat");
+            // 再大 5%（456×562 → 479×590）＋向下移 10% 身高（底邊 586 → 645）
+            var cat = UIKit.Rect(counter.transform, 91f * kk, 55f * kk, 479f * kk, 590f * kk, Color.white, "CounterCat");
             cat.sprite = catSpr;
             cat.preserveAspect = true;
             cat.color = new Color(0.95f, 0.93f, 0.88f, 1f);
