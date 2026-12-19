@@ -1023,6 +1023,9 @@ public class TongLauApp : MonoBehaviour
             _dialogue.text = react;
             PlayVoice(reactClip);              // 開閘 → …o；唔開 → …d
             _react = 1.4f;
+            // 真人錄音可能長過 1.4 秒：等句嘢讀完先跳去下一位
+            var rc = Resources.Load<AudioClip>("Audio/" + reactClip);
+            if (rc != null && rc.length > 0f) _react = Mathf.Max(_react, rc.length + 0.35f);
         }
         else
         {
