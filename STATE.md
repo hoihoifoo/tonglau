@@ -231,3 +231,10 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 ## 催句聲（v0.26）
 - 8 秒未決定出催時播 `n{晚}_{次序}u.mp3`；`gen_voice.py` 會生成全部催句（全部有聲）
 - 手錄：intro_1, intro_2, intro_3, n1_0, n1_0u
+
+
+## 錄音交收約定（用戶）
+- 用戶每次 send **4 條聲，次序固定：撳鐘 → 催 → 開閘 → 唔開**
+- 對應 clip：`n{晚}_{次序}`、`…u`、`…o`、`…d`（入 `Assets/Resources/Audio/`，記入 `tools/manual_voice.json`）
+- 用戶會講明邊位角色／邊晚；冇講就用 whisper 轉錄對稿確認，唔好亂入
+- 入完：build WebGL、tag `tonglau-vX.Y.Z`、`tools/publish_github.sh`
