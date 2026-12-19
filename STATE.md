@@ -201,3 +201,16 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - App：counter 加子物件 `CounterCat`，座標用 counter.png 1280 闊做基準：x=238, y=213, w=253, h=312（× DesignW/1280）；color (0.95,0.93,0.88)
 - 位置：暖水壺同電話之間，坐喺枱面線（y≈0.705 高）
 - ⚠️ `theme/btn_open.png` 圖片上嘅字係「開聞」（應為「開閘」）— 等用戶決定改唔改
+
+
+## 對白稿 v0.1 上線（v0.23.0）
+- 來源：用戶 md `docs/dialogue.md`（唐樓管理員 對白稿 第 1-3 晚）
+- `tools/parse_script.py`：parse md → `Assets/Resources/night1-3.json`（訪客、時間、line/urge/onOpen/onDeny/torch/intercom/reportOk/reportBad、忠伯 story＋storyLines＋choiceA/B/replyA/B）
+  - 名/單位自動拆（`4B 黃師奶`、`自稱「2A 陳太」`）；雙胞胎阿 Ken（3:05/3:15）由 group meta 補 anomaly；真住客 anomaly 一定要清空（否則 Decide 當異常）
+  - 報告句中的「4B 黃師奶」用 NBSP 免斷行（字型要加 U+00A0）
+  - 每晩登記簿分晚加人：n1 冇 3A/3B/4A/6A/7A；n2 加 3B/6A；n3 全齊
+- Core：VisitorRow 加 urge/onOpen/onDeny/torch/reportOk/reportBad/story/storyLines/choice*；Decide 用 reportOk/reportBad；另有 `SkipStory()`
+- App：決定後播反應句 1.4s（`DecideWithReaction`）；8 秒冇決定出【催】；忠伯劇情逐句撳（`_storyIdx`，暫時自動行完、未做 A/B 選擇）
+- 對白框放大到 238 高、字 34；訪客標籤移到右邊（避開貓）
+- 語音：重新生成 23 條（阿 Ken 舊錄音唔再對應新稿，已轉返 say；`manual_voice.json` 剩 intro_1..3）
+- 未做：每晩開場紙條、忠伯 A/B 選項、報告「選錯」句要等真實判錯先見到
