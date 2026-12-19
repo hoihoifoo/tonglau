@@ -694,7 +694,7 @@ public class TongLauApp : MonoBehaviour
 
         _clockLabel.text = v.hour;
         _dialogue.text = v.line;
-        SetNameTag(v.name + " · " + v.unit);
+        SetNameTag(string.IsNullOrEmpty(v.unit) ? v.name : v.name + " · " + v.unit);
 
         if (_visImg != null)
         {
