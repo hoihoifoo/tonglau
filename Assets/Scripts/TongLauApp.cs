@@ -377,7 +377,7 @@ public class TongLauApp : MonoBehaviour
         dlgEdge.sprite = StyleKit.Round(28); dlgEdge.type = Image.Type.Sliced;
         var box = UIKit.Rect(_nightScreen, dlgX, dlgY, dlgW, dlgH, new Color(0.055f, 0.045f, 0.04f, 0.96f), "DialogueBox");
         box.sprite = StyleKit.Round(26); box.type = Image.Type.Sliced;
-        _dialogue = UIKit.Label(box.transform, 30, 22, dlgW - 60, dlgH - 40, "", 44, new Color(0.97f, 0.95f, 0.90f), TextAnchor.UpperLeft);
+        _dialogue = UIKit.Label(box.transform, 30, 16, dlgW - 60, dlgH - 32, "", 44, new Color(0.97f, 0.95f, 0.90f), TextAnchor.MiddleLeft);
         _dialogue.fontStyle = FontStyle.Bold;
         _dialogue.horizontalOverflow = HorizontalWrapMode.Wrap;
         _dialogue.verticalOverflow = VerticalWrapMode.Overflow;
