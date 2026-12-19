@@ -226,3 +226,8 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 ## 真人錄音（tools/manual_voice.json）
 - 最新：n1_1 = 第 1 晚 陳太（異常 B02，講錯名）
 - 全部手錄：intro_1, intro_2, intro_3, n1_1
+
+
+## 催句聲（v0.26）
+- 8 秒未決定出催時播 `n{晚}_{次序}u.mp3`；`gen_voice.py` 會生成全部催句（全部有聲）
+- 手錄：intro_1, intro_2, intro_3, n1_0, n1_0u
