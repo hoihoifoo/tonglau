@@ -72,6 +72,12 @@ def main():
             if v.get("urge") and uc not in manual and v["name"] not in HAND_MADE:
                 if synth(uc, v["name"], v["urge"]):
                     made += 1
+            # 反應：開閘 …o、唔開 …d
+            for suf, key in (("o", "onOpen"), ("d", "onDeny")):
+                cc = cname + suf
+                if v.get(key) and cc not in manual and v["name"] not in HAND_MADE:
+                    if synth(cc, v["name"], v[key]):
+                        made += 1
     for name, who, text in INTRO:
         if synth(name, who, text):
             made += 1

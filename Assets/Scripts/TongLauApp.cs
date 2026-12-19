@@ -1012,6 +1012,7 @@ public class TongLauApp : MonoBehaviour
         var v = _ns.Current;
         if (v == null) return;
         string react = open ? v.onOpen : v.onDeny;
+        string reactClip = "n" + _ns.Data.night + "_" + _ns.Index + (open ? "o" : "d");
         bool anomalous = !string.IsNullOrEmpty(v.anomaly);
         bool wrong = open ? anomalous : !anomalous;
         CatPose(wrong ? 11 : 4, 1.5f);        // 錯 → 沮喪；啱 → 拍掌
@@ -1020,6 +1021,7 @@ public class TongLauApp : MonoBehaviour
         if (!string.IsNullOrEmpty(react))
         {
             _dialogue.text = react;
+            PlayVoice(reactClip);              // 開閘 → …o；唔開 → …d
             _react = 1.4f;
         }
         else
