@@ -41,6 +41,7 @@ public class TongLauApp : MonoBehaviour
     int _endingMode;   // 0 = 夜更報告，1 = 失守，2 = 完
     float _react;      // 反應句倒數（秒）
     float _idle;       // 訪客出現後過咗幾耐（催促用）
+    float _urgeAfter;  // 撳鐘句讀完 + 5 秒先出催
     bool _urged;
     int _storyIdx;
     Image _sceneBg;
@@ -706,6 +707,11 @@ public class TongLauApp : MonoBehaviour
         }
 
         PlayVoice("n" + _ns.Data.night + "_" + _ns.Index);
+        // 撳鐘句讀完之後再等 5 秒先出催（唔係一出現就計 8 秒）
+        float lineLen = 0f;
+        var lc = Resources.Load<AudioClip>("Audio/n" + _ns.Data.night + "_" + _ns.Index);
+        if (lc != null && lc.length > 0f) lineLen = lc.length;
+        _urgeAfter = Time.unscaledTime + lineLen + 5f;
         CatIdle(_ns.Index);
         _timeFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(18f, 180f * v.progress), 26f);
     }
@@ -866,7 +872,7 @@ public class TongLauApp : MonoBehaviour
             && !(_panelOpen || (_reportOverlay != null && _reportOverlay.gameObject.activeSelf)))
         {
             _idle += Time.unscaledDeltaTime;
-            if (!_urged && _idle > 8f && !string.IsNullOrEmpty(_ns.Current.urge))
+            if (!_urged && Time.unscaledTime >= _urgeAfter && !string.IsNullOrEmpty(_ns.Current.urge))
             {
                 _urged = true;
                 _dialogue.text = _ns.Current.urge;
