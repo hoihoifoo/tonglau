@@ -221,3 +221,8 @@ grep -E "WEBGL_RESULT|error CS" /tmp/tl_webgl.log
 - `TongLauApp.CatPose(n, hold)`：`_catImg`（CounterCat 子物件）、`_catHold` 防待機姿勢蓋過
 - 觸發：夜晚開場 05 揮手 1.7s；每個訪客 `CatIdleCycle {1,2,12,1,2,1,12,2,1,2}` 按 index 循環；忠伯劇情 02 側面；等 8 秒出 12 思考；決定後 錯→11 沮喪／啱→04 拍掌 1.5s；夜更報告 全對→09、有錯→11；結局 失守→11、天光→09
 - 未做：對白泡泡（doc 對白係貓太郎商店內容，唔啱唐樓）、`idle`/`shop` 等其他觸發
+
+
+## 真人錄音（tools/manual_voice.json）
+- 最新：n1_1 = 第 1 晚 陳太（異常 B02，講錯名）
+- 全部手錄：intro_1, intro_2, intro_3, n1_1
